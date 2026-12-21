@@ -13,10 +13,10 @@ Ngày: 21/12/2026
   - Công thức trong HTML nguồn là ảnh PNG, bị bỏ mất khi nạp dữ liệu.
   - Đáp án chuẩn của t15 cũng sai theo (300% thay vì 390%).
   - Bước nạp dữ liệu giờ chép tay 3 công thức từ ảnh, và đánh dấu 3 công thức bị thiếu hẳn trong nguồn.
-- **Cấu hình mới V6d chưa làm hỏng câu nào trên 56 câu đã chạy** (test 33/44, holdout 19/19, fines 4/4).
-  - Từ chối nhầm vẫn 0, đáp số đúng không giảm.
-  - Có thêm t23 tìm đúng Điều.
-  - Còn 11 câu test chưa chạy vì Gemini và Groq hết quota ngày.
+- **V6d là cấu hình tốt nhất đến nay**, không làm hỏng câu nào trên đủ 67 câu (test 44, holdout 19, fines 4):
+  - Test: Hit **39/39**, từ chối nhầm 0/39, đáp số đúng **11/12** (V6c: 38/39 và 10/12).
+  - Holdout và fines giữ nguyên: 9/9 và 4/4 đáp số đúng.
+  - Hai câu đổi kết quả so với V6c là t23 và t42, cả hai đều tốt lên; đây có thể là dao động giữa các lần chạy (xem bên dưới).
 - **Hai lỗi hạ tầng đã sửa:**
   - Cache index nhận ra khi nội dung corpus đổi.
   - `llm.chat` thử lại khi mạng rớt.
@@ -51,20 +51,29 @@ Ngày: 21/12/2026
   - Không tự điền công thức từ trí nhớ.
 - **Thay đổi corpus:** 1.340 → 1.341 chunk. Chunk `152668:57:k2` dài hơn sau khi có công thức nên tách thành `k2.a-b` và `k2.c`. Bước chấm lại kết quả cũ ánh xạ id cũ sang các chunk con.
 
-## Kết quả V6d (chưa đủ: test 33/44)
+## Kết quả V6d
 
-| Bộ câu | Số câu đã chạy | Hit | Từ chối nhầm | Từ chối đúng | Đáp số đúng |
+| Bộ câu | Số câu | Hit | Từ chối nhầm | Từ chối đúng | Đáp số đúng |
 |---|---|---|---|---|---|
-| Test, V6c | 33 | 32/33 | 0/33 | – | 5/6 |
-| Test, V6d | 33 | **33/33** | 0/33 | – | 5/6 |
+| Test, V5 | 44 | 35/39 | 3/39 | 5/5 | 8/12 |
+| Test, V6c | 44 | 38/39 | 0/39 | 5/5 | 10/12 |
+| Test, V6d | 44 | **39/39** | 0/39 | 5/5 | **11/12** |
 | Holdout, V6c | 19 | 15/15 | 0/15 | 4/4 | 9/9 |
 | Holdout, V6d | 19 | 15/15 | 0/15 | 4/4 | 9/9 |
 | Fines, V6c | 4 | 4/4 | 0/4 | – | 4/4 |
 | Fines, V6d | 4 | 4/4 | 0/4 | – | 4/4 |
 
-- **Câu duy nhất đổi kết quả là t23:** V6d tìm được Điều 127 (cấm phạt tiền thay kỷ luật), còn V6c thì không. Như tuần 6 đã nêu, chênh lệch 1 câu nằm trong mức dao động giữa các lần chạy.
-- **Latency holdout:** p50/p95 là 5,8 / 22,0 s, so với 18,8 / 35,0 s ở lần chạy V6c. Lần chạy V6c bị GPU dùng chung làm chậm (báo cáo tuần 6); lần này gần với V6b (4,0 / 18,3 s).
-- **11 câu test còn lại (t34–t44)** chạy lại khi quota reset. Kết quả được lưu theo từng câu, nên lệnh chạy lại sẽ tiếp từ t34.
+- **Đáp số trên test tính trên 12 câu thay vì 11**, vì t15 giờ có đáp số chuẩn 390%. Mọi cấu hình đều sai t15, nên các con số cũ (V5 8/11, V6c 10/11) thành 8/12 và 10/12. Bảng trong README đã tính lại cho mọi cấu hình.
+- **Hai câu đổi kết quả so với V6c, đều tốt lên:**
+  - t23: V6d tìm được Điều 127 (cấm phạt tiền thay kỷ luật), V6c thì không.
+  - t42: V6d tính ra 14 ngày phép; V6c chỉ nêu quy tắc. Tuần 6 đã chạy lại t42 hai lần với code V6c và cả hai lần đều đúng, nên đây là dao động, không phải tác dụng của bản sửa.
+  - Kết luận thận trọng: V6d **không tệ hơn** V6c; phần tốt lên đo được thực sự là t04 (đọc tay, metric không chấm cơ quan có thẩm quyền).
+- **V6d so với V5 trên test:** Hit +0,10, CI [+0,03; +0,21]; đáp số đúng +0,25, CI [0,00; +0,50]; từ chối nhầm −0,08, CI [−0,18; 0,00].
+- **Latency** (GPU không bị ứng dụng khác chiếm):
+  - Test: p50/p95 là 6,0 / 14,3 s.
+  - Holdout: 5,8 / 22,0 s.
+  - Cả hai gần với V6b (4,1 / 14,4 s trên test). Lần chạy V6c (13,9 / 27,6 s) bị GPU dùng chung làm chậm.
+- **Chạy nốt test bị dừng 2 lần:** một lần mạng rớt (trước khi có bản sửa thử lại), một lần cả Gemini và Groq báo 429 theo phút. Kết quả lưu theo từng câu nên chỉ cần chạy lại.
 
 ## Bộ luật Lao động đã được sửa (phát hiện khi tra t04)
 
@@ -92,19 +101,18 @@ Ngày: 21/12/2026
 | `data/chunks.jsonl` | Dựng lại: 1.341 chunk |
 | `eval/testset.jsonl` | t15: đáp án 390%, `expected_number` 390. t04: thêm cơ quan thay thế. Bản cũ giữ trong `superseded` |
 | `tests/` | +3 test: ảnh công thức, nhãn cấp huyện, mạng rớt. Tổng **30 test** |
-| `README.md` | Mục ba trace mẫu; bảng phân tích lỗi; mục hạn chế (Luật 52/2026, công thức thiếu) |
+| `README.md` | Mục ba trace mẫu; dòng V6d và cột đáp số tính lại trên 12 câu; bảng phân tích lỗi; mục hạn chế (Luật 52/2026, công thức thiếu) |
 
 Chạy lại:
 
 ```
 python src/ingest.py
 python -m pytest tests
-python src/eval_rag.py --dataset test --configs V6c,V6d
+python src/eval_rag.py --dataset test --configs V5,V6c,V6d
 ```
 
 ## Việc còn lại
 
-- **Chạy nốt 11 câu test của V6d** khi quota reset, rồi cập nhật bảng kết quả trong README nếu V6d thành cấu hình chính.
 - **Đối chiếu nguyên văn** Điều 70 NĐ 129/2025 và khoản 1 Điều 7 NĐ 283.
 - **Ngày hiệu lực của Luật 52/2026/QH16**: khi có văn bản chính thức thì thêm vào corpus.
 - **Model sinh câu trả lời:** t09 và t43 cần model mạnh hơn Flash-Lite. Có thể thử Ollama qwen local (nice-to-have từ tuần 6), vì cách này cũng bỏ được phụ thuộc quota.

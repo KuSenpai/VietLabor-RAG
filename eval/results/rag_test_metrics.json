@@ -22,8 +22,8 @@
   "citation_in_gold": 0.8041666666666667,
   "refusal_acc": 1.0,
   "false_refusal": 0.07692307692307693,
-  "number_correct": 0.7272727272727273,
-  "n_number": 11,
+  "number_correct": 0.6666666666666666,
+  "n_number": 12,
   "p50_s": 2.5627234500025224,
   "p95_s": 7.243992559995974,
   "tokens": 2131.090909090909,
@@ -526,8 +526,8 @@
   "citation_in_gold": 0.8177350427350427,
   "refusal_acc": 1.0,
   "false_refusal": 0.0,
-  "number_correct": 0.9090909090909091,
-  "n_number": 11,
+  "number_correct": 0.8333333333333334,
+  "n_number": 12,
   "p50_s": 13.927088849999564,
   "p95_s": 27.640334194998285,
   "tokens": 5006.295454545455,
@@ -536,7 +536,7 @@
    "single_hop": {
     "hit": 1.0,
     "false_refuse": 0.0,
-    "num_ok": 1.0,
+    "num_ok": 0.5,
     "cprec": 0.7865740740740741,
     "refuse_ok": NaN
    },
@@ -605,15 +605,15 @@
    ]
   },
   "num_ok": {
-   "n": 11,
-   "diff": 0.18181818181818182,
+   "n": 12,
+   "diff": 0.16666666666666666,
    "ci": [
-    -0.18181818181818182,
-    0.5454545454545454
+    -0.16666666666666666,
+    0.5
    ],
    "win/tie/loss": [
     3,
-    7,
+    8,
     1
    ]
   },
@@ -621,8 +621,8 @@
    "n": 36,
    "diff": 0.040046296296296295,
    "ci": [
-    -0.003015046296296292,
-    0.09120949074074071
+    -0.003015046296296293,
+    0.09421874999999996
    ],
    "win/tie/loss": [
     6,
@@ -695,6 +695,132 @@
     5,
     29,
     5
+   ]
+  },
+  "refuse_ok": {
+   "n": 5,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    5,
+    0
+   ]
+  }
+ },
+ "V6d": {
+  "n": 44,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8255799755799754,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 0.9166666666666666,
+  "n_number": 12,
+  "p50_s": 5.966389700002765,
+  "p95_s": 14.265018080001393,
+  "tokens": 5233.75,
+  "llm_calls": 1.6818181818181819,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 0.5,
+    "cprec": 0.7960317460317461,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.71875,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.9571428571428571,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.8666666666666668,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   }
+  }
+ },
+ "V6d_vs_V5": {
+  "hit": {
+   "n": 39,
+   "diff": 0.10256410256410256,
+   "ci": [
+    0.02564102564102564,
+    0.20512820512820512
+   ],
+   "win/tie/loss": [
+    4,
+    35,
+    0
+   ]
+  },
+  "false_refuse": {
+   "n": 39,
+   "diff": -0.07692307692307693,
+   "ci": [
+    -0.1794871794871795,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    36,
+    3
+   ]
+  },
+  "num_ok": {
+   "n": 12,
+   "diff": 0.25,
+   "ci": [
+    0.0,
+    0.5
+   ],
+   "win/tie/loss": [
+    3,
+    9,
+    0
+   ]
+  },
+  "cprec": {
+   "n": 36,
+   "diff": 0.041600529100529096,
+   "ci": [
+    -0.011775793650793655,
+    0.10641699735449735
+   ],
+   "win/tie/loss": [
+    7,
+    27,
+    2
    ]
   },
   "refuse_ok": {

@@ -33,22 +33,23 @@ Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn
 
 | Cấu hình | Hit | Từ chối nhầm | Từ chối đúng | Đáp số đúng | token/câu | LLM call/câu |
 |---|---|---|---|---|---|---|
-| V4: RAG một lượt, hybrid | 0,87 / – | 3/39 | 5/5 | 7/11 | 2.262 | 1,07 |
-| V5: RAG một lượt, + rerank | 0,90 / 0,80 | 3/39 · 4/15 | 5/5 · 4/4 | 8/11 · 7/9 | 2.131 | 1,07 |
-| V6: agent + chặn theo ngưỡng điểm | 0,87 / 0,73 | 5/39 · 4/15 | 5/5 · 4/4 | 8/11 · 8/9 | 3.135 | 1,11 |
-| V6b: agent, bắt tìm lại trước khi từ chối | 1,00 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 9/11 · 9/9 | 4.945 | 1,64 |
-| **V6c: V6b + nhãn mức phạt tổ chức (Điều 7)** | 0,97 / 1,00 | **0/39 · 0/15** | 5/5 · 4/4 | **10/11 · 9/9** | 5.006 | 1,64 |
-| V6b-nr: V6b không rerank (cho máy chỉ có CPU) | 0,92 / 1,00 | 0/39 · 0/15 | 5/5 · 3/4 | 9/11 · 9/9 | 5.813 | 1,77 |
+| V4: RAG một lượt, hybrid | 0,87 / – | 3/39 | 5/5 | 7/12 | 2.262 | 1,07 |
+| V5: RAG một lượt, + rerank | 0,90 / 0,80 | 3/39 · 4/15 | 5/5 · 4/4 | 8/12 · 7/9 | 2.131 | 1,07 |
+| V6: agent + chặn theo ngưỡng điểm | 0,87 / 0,73 | 5/39 · 4/15 | 5/5 · 4/4 | 8/12 · 8/9 | 3.135 | 1,11 |
+| V6b: agent, bắt tìm lại trước khi từ chối | 1,00 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 9/12 · 9/9 | 4.945 | 1,64 |
+| V6c: V6b + nhãn mức phạt tổ chức (Điều 7) | 0,97 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 10/12 · 9/9 | 5.006 | 1,64 |
+| **V6d: V6c + công thức, nhãn cấp huyện** | **1,00 / 1,00** | **0/39 · 0/15** | 5/5 · 4/4 | **11/12 · 9/9** | 5.234 | 1,68 |
+| V6b-nr: V6b không rerank (cho máy chỉ có CPU) | 0,92 / 1,00 | 0/39 · 0/15 | 5/5 · 3/4 | 9/12 · 9/9 | 5.813 | 1,77 |
 
-Số liệu dạng "test · holdout"; Hit ghi "test / holdout".
+Số liệu dạng "test · holdout"; Hit ghi "test / holdout"; token và LLM call tính trên test. Câu duy nhất V6d còn sai đáp số là t15 (390%, xem Phân tích lỗi).
 
-- **Agent so với RAG một lượt (V6c − V5):**
+- **Agent so với RAG một lượt (V6d − V5):**
   - Từ chối nhầm: −0,27 trên holdout, CI [−0,47; −0,07]; −0,08 trên test, CI [−0,18; 0,00].
-  - Gộp hai bộ: từ chối nhầm giảm từ 7/54 xuống 0/54, đáp số đúng tăng từ 15/20 lên 19/20, từ chối đúng vẫn 9/9.
+  - Gộp hai bộ: từ chối nhầm giảm từ 7/54 xuống 0/54, đáp số đúng tăng từ 15/21 lên 20/21, từ chối đúng vẫn 9/9.
   - Đổi lại: khoảng 2,4 lần token và 1,6 lượt gọi LLM mỗi câu.
 - **Chặn theo ngưỡng điểm rerank (V6) làm kết quả tệ hơn:** ngưỡng chọn trên dev chặn nhầm 5 câu có đáp án trên test. Câu dùng từ đời thường có điểm thấp ngang câu ngoài phạm vi.
 - **Bỏ rerank** để chạy trên CPU làm 3 câu test tìm ra Điều liền kề thay vì Điều đúng, nhưng số câu từ chối nhầm và đáp số đúng không đổi.
-- **Latency:** V6b p50/p95 là 4,1 / 14,4 s (GPU RTX 3050 4 GB). Lần chạy V6c chậm hơn (13,9 / 27,6 s) vì GPU đang bị ứng dụng khác dùng 98%, không phải do code: V6c chỉ thêm một đoạn chữ vào nhãn.
+- **Latency:** V6b p50/p95 là 4,1 / 14,4 s (GPU RTX 3050 4 GB). V6d là 6,0 / 14,3 s. Lần chạy V6c chậm hơn (13,9 / 27,6 s) vì GPU đang bị ứng dụng khác dùng 98%, không phải do code.
 
 ## Kiến trúc
 
