@@ -140,6 +140,24 @@ def test_daily_quota_fails_fast():
         urllib.request.urlopen, llm._key = orig, key
 
 
+def test_network_drop_retries():
+    import io, json as J, time, urllib.request
+    from http.client import RemoteDisconnected
+    calls = []
+
+    def urlopen(req, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RemoteDisconnected("Remote end closed connection without response")
+        return io.BytesIO(J.dumps({"choices": [{"message": {"content": "ok"}}]}).encode())
+    orig, key, sleep = urllib.request.urlopen, llm._key, time.sleep
+    urllib.request.urlopen, llm._key, time.sleep = urlopen, lambda n: "k", lambda s: None
+    try:
+        assert REAL_CHAT([{"role": "user", "content": "x"}], "gemini", "m", retries=3)["text"] == "ok"
+        assert len(calls) == 2
+    finally:
+        urllib.request.urlopen, llm._key, time.sleep = orig, key, sleep
+
 def test_for_provider_strips_gemini_fields():
     m = {"role": "assistant", "content": "x", "extra_content": {"google": {}}, "reasoning": "r",
          "tool_calls": [{**_tc("a", "calculate", {}), "extra_content": {"google": {"thought_signature": "s"}}}]}

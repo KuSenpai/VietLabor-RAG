@@ -57,3 +57,10 @@ def test_fine_note():
     assert "riêng khoản 3" in fine_note("283-2026", 42)
     assert fine_note("283-2026", 9).startswith("mức phạt tiền ở Điều này là mức cho tổ chức")
     assert fine_note("283-2026", 58) == "" and fine_note("139264", 23) == ""  # thẩm quyền, văn bản khác: không gắn
+
+
+def test_district_note():
+    from rag import district_note
+    assert "cấp xã" in district_note("139264", 211) and "129/2025" in district_note("139264", 211)
+    assert district_note("139264", 202).startswith("chính quyền cấp huyện đã bãi bỏ") and "129" not in district_note("139264", 202)
+    assert district_note("139264", 107) == ""

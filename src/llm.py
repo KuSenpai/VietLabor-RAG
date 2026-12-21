@@ -70,6 +70,11 @@ def chat(messages: list[dict], provider: str = GEN[0], model: str = GEN[1], temp
             wait = float(e.headers.get("retry-after") or 0) or 5 * 2 ** attempt
             print(f"  [{provider}] HTTP {e.code}, thử lại sau {wait:.0f}s")
             time.sleep(wait)
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:  # mạng rớt giữa chừng (gặp ở eval tuần 7)
+            if attempt == retries - 1:
+                raise
+            print(f"  [{provider}] lỗi mạng {type(e).__name__}, thử lại sau {5 * 2 ** attempt}s")
+            time.sleep(5 * 2 ** attempt)
     raise AssertionError("unreachable")
 
 

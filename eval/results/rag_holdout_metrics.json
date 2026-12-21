@@ -628,5 +628,64 @@
     1
    ]
   }
+ },
+ "V6d": {
+  "n": 19,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.7599999999999999,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 1.0,
+  "n_number": 9,
+  "p50_s": 5.823236800002633,
+  "p95_s": 22.02398514000015,
+  "tokens": 5815.0,
+  "llm_calls": 1.894736842105263,
+  "by_type": {
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.6666666666666666,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.6666666666666666,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.7999999999999999,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   }
+  }
  }
 }

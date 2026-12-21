@@ -80,3 +80,18 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_formula_images():
+    """Ảnh công thức đã chép tay -> chữ; ảnh lạ và công thức thiếu hẳn ("như sau:" rồi "Trong đó:") -> dấu hiệu thiếu."""
+    import base64
+    from ingest import MISSING_FORMULA, html_to_lines
+    img = lambda b: f'<p><img src="data:image/png;base64,{base64.b64encode(b).decode()}"></p>'
+    assert html_to_lines("<p>được tính như sau:</p>" + img(b"x") + "<p>Trong đó:</p>") == \
+        ["được tính như sau:", MISSING_FORMULA, "Trong đó:"]
+    assert html_to_lines("<p>được tính như sau:</p><p>Trong đó:</p><p>a) x;</p>") == \
+        ["được tính như sau:", MISSING_FORMULA, "Trong đó:", "a) x;"]
+    png = Path(__file__).resolve().parent.parent / "data" / "raw" / "152668.html"
+    if png.exists():  # data/raw không có trong git
+        lines = html_to_lines(png.read_text(encoding="utf-8"))
+        assert sum(x.startswith("Tiền lương làm thêm giờ vào ban đêm = (") for x in lines) == 1

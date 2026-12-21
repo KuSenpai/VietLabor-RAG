@@ -22,5 +22,29 @@
     "refuse_ok": NaN
    }
   }
+ },
+ "V6d": {
+  "n": 4,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.9375,
+  "refusal_acc": NaN,
+  "false_refusal": 0.0,
+  "number_correct": 1.0,
+  "n_number": 4,
+  "p50_s": 7.58219895000002,
+  "p95_s": 18.505815804998196,
+  "tokens": 5190.75,
+  "llm_calls": 1.5,
+  "by_type": {
+   "fine": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.9375,
+    "refuse_ok": NaN
+   }
+  }
  }
 }

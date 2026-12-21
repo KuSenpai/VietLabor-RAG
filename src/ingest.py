@@ -9,6 +9,7 @@ vbpl.vn chặn truy cập tự động (HTTP 403) nên không crawl trực tiế
 Văn bản chưa có trong dataset (khai báo "pdf" trong documents.json): tải PDF có lớp chữ từ cổng
 thông tin nhà nước, kiểm tra sha256, trích chữ bằng pypdf.
 """
+import base64
 import hashlib
 import json
 import re
@@ -121,6 +122,31 @@ _BLOCK = ["p", "div", "tr", "li", "table", "br", "h1", "h2", "h3", "h4", "h5", "
 _BREAK = "\x00"
 
 
+# Công thức trong HTML nguồn là ảnh PNG base64, get_text bỏ mất. Chép tay từ ảnh, khoá theo sha1 của ảnh.
+_FORMULAS = {
+    "39e4a0a4a769": "Tiền lương làm việc vào ban đêm = (Tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường"
+                    " + Tiền lương giờ thực trả của công việc đang làm vào ngày làm việc bình thường x Mức ít nhất 30%)"
+                    " x Số giờ làm việc vào ban đêm",
+    "2f453418fe1a": "Tiền lương làm việc vào ban đêm = (Đơn giá tiền lương sản phẩm của ngày làm việc bình thường"
+                    " + Đơn giá tiền lương sản phẩm của ngày làm việc bình thường x Mức ít nhất 30%)"
+                    " x Số sản phẩm làm vào ban đêm",
+    "2e206621b6fa": "Tiền lương làm thêm giờ vào ban đêm = (Đơn giá tiền lương sản phẩm của ngày làm việc bình thường"
+                    " x Mức ít nhất 150% hoặc 200% hoặc 300% + Đơn giá tiền lương sản phẩm của ngày làm việc bình thường"
+                    " x Mức ít nhất 30% + 20% x Đơn giá tiền lương sản phẩm vào ban ngày của ngày làm việc bình thường"
+                    " hoặc của ngày nghỉ hằng tuần hoặc của ngày nghỉ lễ, tết, ngày nghỉ có hưởng lương)"
+                    " x Số sản phẩm làm thêm vào ban đêm",
+}
+MISSING_FORMULA = "[Công thức có trong văn bản gốc nhưng bị thiếu trong bản số hóa]"
+
+
+def _formula(img) -> str:
+    src = img.get("src", "")
+    if not src.startswith("data:image"):
+        return ""
+    h = hashlib.sha1(base64.b64decode(src.split(",", 1)[1])).hexdigest()[:12]
+    return _FORMULAS.get(h, MISSING_FORMULA)
+
+
 def html_to_lines(html: str) -> list[str]:
     """Xuống dòng theo thẻ khối, không theo từng text node.
 
@@ -129,14 +155,18 @@ def html_to_lines(html: str) -> list[str]:
     là dấu cách, chỉ ngắt dòng ở ranh giới thẻ khối.
     """
     soup = BeautifulSoup(html, "html.parser")
+    for img in soup.find_all("img"):
+        img.replace_with(_formula(img))
     for t in soup.find_all(["td", "th"]):
         t.append(" | ")
     for t in soup.find_all(_BLOCK):
         t.insert_before(_BREAK)
         t.insert_after(_BREAK)
     text = re.sub(r"\s+", " ", soup.get_text(""))
-    lines = (normalize(x).strip(" |") for x in text.split(_BREAK))
-    return [x for x in lines if x]
+    lines = [y for x in text.split(_BREAK) if (y := normalize(x).strip(" |"))]
+    # "...như sau:" rồi "Trong đó:" ngay sau = công thức bị thiếu hẳn trong nguồn (khoản 1 Điều 57 NĐ 145).
+    return [y for i, x in enumerate(lines)
+            for y in ([x, MISSING_FORMULA] if x.endswith(":") and lines[i + 1:i + 2] == ["Trong đó:"] else [x])]
 
 
 # Dòng PDF bị ngắt theo bề rộng trang. Mở đoạn mới chỉ khi dòng bắt đầu bằng mốc cấu trúc

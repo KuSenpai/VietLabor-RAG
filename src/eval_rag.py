@@ -57,7 +57,10 @@ def per_question(rows: list[dict], qs: list[dict]) -> list[dict]:
     chunks = {c["chunk_id"]: c for c in map(json.loads, (ROOT / "data" / "chunks.jsonl").open(encoding="utf-8"))}
     out = []
     for r, q in zip(rows, qs):
-        c = rag.check_citations(r["answer"], [chunks[i] for i in r["chunks"]])  # chấm lại theo bộ kiểm tra hiện tại
+        # Chunk bị tách sau khi chạy (152668:57:k2 -> k2.a-b, k2.c khi thêm công thức) -> lấy các chunk con.
+        got = [x for i in r["chunks"] for x in ([chunks[i]] if i in chunks else
+                                                [v for k, v in chunks.items() if k.startswith(i + ".")])]
+        c = rag.check_citations(r["answer"], got)  # chấm lại theo bộ kiểm tra hiện tại
         m = dict.fromkeys(["hit", "cited", "cvalid", "cprec", "refuse_ok", "false_refuse", "num_ok"])
         m.update(id=q["id"], type=q["type"])
         if not q["answerable"]:

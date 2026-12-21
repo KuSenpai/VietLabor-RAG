@@ -139,14 +139,14 @@ Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval
 
 ## Phân tích lỗi
 
-Đọc tay từng câu trả lời của V6b trên 83 câu (dev, test, holdout), đối chiếu với nguyên văn Điều luật. Có **8 câu sai hoặc thiếu**; kế hoạch dự kiến phân tích 15 câu, nhưng không có đủ 15 câu sai.
+Đọc tay từng câu trả lời của V6b trên 83 câu (dev, test, holdout), đối chiếu với nguyên văn Điều luật. Có **8 câu sai hoặc thiếu**; kế hoạch dự kiến phân tích 15 câu, nhưng không có đủ 15 câu sai. Đọc lại sau đó, d05 không phải lỗi (câu hỏi chỉ hỏi giới hạn theo năm), nên còn 7 câu.
 
 | Loại lỗi | Câu | Số câu | Đã sửa? |
 |---|---|---|---|
 | Bỏ quy tắc nằm ở Điều khác: mức phạt trong nghị định là mức cho cá nhân, tổ chức gấp đôi (Điều 7 NĐ 283) | t11, h09, d11 | 3 | ✅ V6c gắn nhãn tự động: t11, h09 đúng; d11 đúng một phần |
-| Trả lời thiếu ý | t15 (bỏ phần làm ban đêm), t09 (thiếu mức 100 triệu cho lĩnh vực đưa người lao động đi nước ngoài), d05 (thiếu giới hạn 40 giờ/tháng) | 3 | Chưa |
-| Đọc sai cấu trúc câu luật | t43: gán "không quá 40 giờ/tháng" vào trường hợp làm việc theo tuần | 1 | Chưa |
-| Văn bản trong corpus đã lỗi thời | t04: "Chủ tịch UBND cấp huyện", cấp đã bãi bỏ từ 01/07/2025 | 1 | Chưa (cần văn bản hợp nhất) |
+| Mất nội dung khi nạp dữ liệu: công thức là ảnh trong HTML nguồn | t15 (đáp án chuẩn cũng sai: 300% thay vì 390%) | 1 | ⚠️ V6d chép tay 3 công thức; câu trả lời nêu đủ 300% + 30% + 20% nhưng chưa cộng ra 390% |
+| Văn bản trong corpus đã lỗi thời | t04: "Chủ tịch UBND cấp huyện", cấp đã bãi bỏ từ 01/07/2025 | 1 | ✅ V6d gắn lưu ý vào nhãn, nêu cơ quan thay thế (Điều 70 NĐ 129/2025) |
+| Model sinh bỏ sót hoặc đọc sai câu luật | t09 (thiếu mức 100 triệu), t43 (gán "40 giờ/tháng" vào trường hợp làm theo tuần) | 2 | ❌ Thêm quy tắc vào prompt không có tác dụng với Gemini Flash-Lite; qwen đọc đúng t43. Giới hạn của model |
 
 **Ví dụ 1: t11, "Doanh nghiệp chậm trả lương cho từ 301 người thì bị phạt bao nhiêu?"**
 - V6b trả lời 40–50 triệu đồng. Con số đúng theo khung phạt, nhưng khoản 1 Điều 7 quy định đây là mức cho cá nhân, doanh nghiệp bị phạt 80–100 triệu.
@@ -181,7 +181,9 @@ Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval
 
 ## Hạn chế và hướng phát triển
 
-- **Corpus chỉ có 9 văn bản**, chưa có văn bản hợp nhất. Ví dụ, Bộ luật Lao động còn nhắc "UBND cấp huyện", cấp đã bãi bỏ từ 01/07/2025, nên câu trả lời t04 đúng theo văn bản nhưng lỗi thời trên thực tế.
+- **Corpus chỉ có 9 văn bản**, chưa có văn bản hợp nhất. Bộ luật Lao động còn nhắc "UBND cấp huyện" (đã bãi bỏ từ 01/07/2025); app gắn lưu ý vào nhãn của 12 Điều này, nhưng chỉ Điều 211 nêu được cơ quan thay thế.
+- **Bộ luật Lao động đã được sửa bằng Luật 52/2026/QH16**: ngày lễ tăng từ 11 lên 13 ngày, Điều 202, 205, 211 chuyển sang cấp xã. Luật này chưa có trong corpus; khi bắt đầu áp dụng (một số quy định từ 01/03/2027 [cần kiểm tra]), câu trả lời về các Điều này sẽ lỗi thời.
+- **3 công thức bị thiếu hẳn trong bản số hóa** (khoản 1 Điều 57 NĐ 145; Điều 23, 24 văn bản 178757): đã đánh dấu "bị thiếu" trong đoạn văn để model không tưởng văn bản liền mạch.
 - **Quota miễn phí:** Gemini cho 500 request/ngày (khoảng 270 câu). Groq dự phòng từ chối request dài hơn 7.000 token/phút.
 - **Rerank trên CPU** mất khoảng 37 s mỗi lượt tìm (2 luồng). Không có GPU thì app tự tắt rerank: Hit trên test giảm từ 1,00 xuống 0,92, số câu từ chối nhầm không đổi.
 - **Hướng tiếp theo:** thêm văn bản hợp nhất và Luật An toàn, vệ sinh lao động; thu thập câu hỏi thật; thử model local (Ollama) để bỏ phụ thuộc quota.

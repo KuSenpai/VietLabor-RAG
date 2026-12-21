@@ -7,8 +7,10 @@
 Chạy thử: python src/rag.py "Thử việc tối đa bao nhiêu ngày?"
 """
 import functools
+import hashlib
 import json
 import re
+import shutil
 import sys
 import time
 
@@ -25,6 +27,7 @@ SYSTEM = f"""Bạn là trợ lý tra cứu pháp luật lao động Việt Nam. 
 Quy tắc:
 - Mỗi ý phải kèm trích dẫn đúng định dạng [mã_văn_bản:điều] hoặc [mã_văn_bản:điều:khoản] hoặc [mã_văn_bản:điều:khoản:điểm], lấy từ nhãn của trích đoạn. Ví dụ: [139264:25], [139264:35:2], [152668:8:3:c]. Thông tin lấy từ câu hỏi thì không cần trích dẫn.
 - Trích đoạn có ghi "HẾT HIỆU LỰC" chỉ dùng cho hành vi/sự việc xảy ra trước ngày đó; nếu có văn bản còn hiệu lực về cùng vấn đề thì trả lời theo văn bản còn hiệu lực.
+- Ghi chú trong ngoặc ở nhãn trích đoạn là thông tin cập nhật về hiệu lực, mức phạt, cơ quan có thẩm quyền: phải áp dụng khi trả lời, ưu tiên hơn chữ trong trích đoạn.
 - Nhãn trích đoạn ghi mức phạt là "mức cho cá nhân" thì khi người vi phạm là công ty, doanh nghiệp, tổ chức phải nêu mức cho tổ chức (gấp 02 lần) và nói rõ cách tính.
 - Không dùng kiến thức ngoài trích đoạn. Không bịa số liệu, điều, khoản.
 - Nếu trích đoạn không đủ để trả lời, chỉ trả lời: "{REFUSAL} trong các văn bản được cung cấp."
@@ -41,12 +44,19 @@ def _index():
     """Nạp 1 lần: chunk, BM25 bigram, embedding chunk (dùng chung cache với eval_retrieval)."""
     import pickle
     chunks = [json.loads(x) for x in (R.CACHE.parent / "chunks.jsonl").open(encoding="utf-8")]
-    tok_path = R.CACHE / "tok_dev_bigram.pkl"
+    tok_path, sha_path = R.CACHE / "tok_dev_bigram.pkl", R.CACHE / "corpus.sha1"
+    sha = hashlib.sha1("\n".join(c["text"] for c in chunks).encode()).hexdigest()
+    if not sha_path.exists() or sha_path.read_text() != sha:
+        # Nội dung chunk đổi mà số lượng giữ nguyên thì cache theo độ dài không phát hiện được -> xoá cả hai cache.
+        tok_path.unlink(missing_ok=True)
+        (R.CACHE / "emb_dev_vn-emb.npy").unlink(missing_ok=True)
+        shutil.rmtree(R.CACHE / "emb_dev_vn-emb.parts", ignore_errors=True)
     docs = pickle.loads(tok_path.read_bytes()) if tok_path.exists() else []
-    if len(docs) != len(chunks):  # cache cũ hơn corpus -> tách lại, nếu không chunk mới không bao giờ được BM25 tìm
+    if len(docs) != len(chunks):
         docs = [R.syllable_bigrams(c["text"]) for c in chunks]
         tok_path.write_bytes(pickle.dumps(docs))
     emb = R.encode("vn-emb", [c["text"] for c in chunks], cache_name="emb_dev_vn-emb").astype(np.float32)
+    sha_path.write_text(sha)
     return chunks, R.BM25(docs), emb
 
 
@@ -94,9 +104,29 @@ def fine_note(doc_id: str, dieu: int) -> str:
     return rule + (f"; riêng khoản {', '.join(map(str, sorted(org)))} là mức cho tổ chức" if org else "")
 
 
+# Chính quyền cấp huyện bãi bỏ từ 01/07/2025 nhưng corpus (bản gốc 2019–2022) vẫn ghi "cấp huyện" (t04).
+# Chỉ Điều 211 đã tra được cơ quan thay thế, qua báo chí, chưa đối chiếu nguyên văn NĐ 129/2025 [cần kiểm tra].
+DISTRICT = {("139264", 211): "từ 01/07/2025 đến hết 28/02/2027, Chủ tịch Ủy ban nhân dân cấp xã nơi doanh nghiệp "
+                             "đặt trụ sở chính chủ trì thay cấp huyện (Điều 70 Nghị định 129/2025/NĐ-CP)"}
+
+
+@functools.cache
+def _district() -> set:
+    lines = (R.CACHE.parent / "chunks.jsonl").open(encoding="utf-8")
+    return {(c["doc_id"], c["dieu"]) for c in map(json.loads, lines) if "cấp huyện" in c["text"]}
+
+
+def district_note(doc_id: str, dieu: int) -> str:
+    if (doc_id, dieu) not in _district():
+        return ""
+    return "chính quyền cấp huyện đã bãi bỏ từ 01/07/2025; " + DISTRICT.get(
+        (doc_id, dieu), "nhiệm vụ của cấp huyện ở Điều này nay do cơ quan khác thực hiện")
+
+
 def label(c: dict) -> str:
     end = _expired().get(c["doc_id"])
-    notes = [f"HẾT HIỆU LỰC từ {end}"] * bool(end) + [fine_note(c["doc_id"], c["dieu"])] * bool(fine_note(c["doc_id"], c["dieu"]))
+    notes = [f"HẾT HIỆU LỰC từ {end}"] * bool(end) + [n for n in (fine_note(c["doc_id"], c["dieu"]),
+                                                                   district_note(c["doc_id"], c["dieu"])) if n]
     return f"[{c['doc_id']}:{c['dieu']}] {c['so_ky_hieu']}" + "".join(f" ({n})" for n in notes)
 
 
