@@ -1,0 +1,98 @@
+[
+ {
+  "id": "139264",
+  "so_ky_hieu": "45/2019/QH14",
+  "short_name": "Bộ luật Lao động 2019",
+  "aliases": [
+   "Bộ luật Lao động"
+  ]
+ },
+ {
+  "id": "152668",
+  "so_ky_hieu": "145/2020/NĐ-CP",
+  "short_name": "Nghị định 145/2020/NĐ-CP",
+  "aliases": [
+   "Nghị định số 145/2020/NĐ-CP"
+  ]
+ },
+ {
+  "id": "146696",
+  "so_ky_hieu": "10/2020/TT-BLĐTBXH",
+  "short_name": "Thông tư 10/2020/TT-BLĐTBXH",
+  "aliases": []
+ },
+ {
+  "id": "183939",
+  "so_ky_hieu": "293/2025/NĐ-CP",
+  "short_name": "Nghị định 293/2025/NĐ-CP (lương tối thiểu)",
+  "aliases": []
+ },
+ {
+  "id": "175027",
+  "so_ky_hieu": "41/2024/QH15",
+  "short_name": "Luật Bảo hiểm xã hội 2024",
+  "aliases": [
+   "Luật Bảo hiểm xã hội"
+  ],
+  "status_override": {
+   "tinh_trang_hieu_luc": "Còn hiệu lực",
+   "ngay_het_hieu_luc": null,
+   "note": "Nguồn dữ liệu ghi 'Hết hiệu lực toàn bộ' từ 01/01/2026 vì quan hệ 'Thay thế' từ Luật Việc làm 74/2025/QH15. Đây là lỗi crawler: khoản 2 Điều 54 Luật Việc làm 2025 chỉ chấm dứt hiệu lực của 'Luật Việc làm số 38/2013/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 41/2024/QH15'. [cần kiểm tra lại trên vbpl.vn bằng tay]"
+  }
+ },
+ {
+  "id": "178757",
+  "so_ky_hieu": "158/2025/NĐ-CP",
+  "short_name": "Nghị định 158/2025/NĐ-CP (BHXH bắt buộc)",
+  "aliases": []
+ },
+ {
+  "id": "179273",
+  "so_ky_hieu": "74/2025/QH15",
+  "short_name": "Luật Việc làm 2025",
+  "aliases": [
+   "Luật Việc làm"
+  ]
+ },
+ {
+  "id": "153913",
+  "so_ky_hieu": "12/2022/NĐ-CP",
+  "short_name": "Nghị định 12/2022/NĐ-CP (xử phạt)",
+  "aliases": [],
+  "status_override": {
+   "tinh_trang_hieu_luc": "Hết hiệu lực toàn bộ",
+   "ngay_het_hieu_luc": "10/09/2026",
+   "note": "Nguồn dữ liệu (bản 2026-08-08) vẫn ghi 'Còn hiệu lực'. Khoản 4 Điều 66 NĐ 283/2026/NĐ-CP: hết hiệu lực từ 10/09/2026 (đã đối chiếu bản scan chính thức trang 99). Vẫn giữ trong corpus vì Điều 67 NĐ 283 cho áp dụng văn bản cũ với vi phạm đã kết thúc trước ngày đó."
+  }
+ },
+ {
+  "id": "283-2026",
+  "so_ky_hieu": "283/2026/NĐ-CP",
+  "short_name": "Nghị định 283/2026/NĐ-CP (xử phạt)",
+  "aliases": [],
+  "pdf": {
+   "url": "https://storage-vnportal.vnpt.vn/qnm-ubnd/7872/Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh/283_2026_ND-CP_15072026_1-signed.pdf",
+   "file": "data/raw/pdf/283_2026_ND-CP_qnm.pdf",
+   "sha256": "1ca76a41123e2558e30a0ed5cd00f46b259bdacb87c44b178ebca83ff970f5ba",
+   "note": "Bản có lớp chữ trên cổng UBND tỉnh Quảng Nam. Bản gốc datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/283-ndcp.signed.pdf (sha256 b99a15a5…) là ảnh scan; đã đối chiếu tay trang 16 và 99."
+  },
+  "meta": {
+   "title": "Nghị định số 283/2026/NĐ-CP Quy định xử phạt vi phạm hành chính trong lĩnh vực lao động, bảo hiểm xã hội, người lao động Việt Nam đi làm việc ở nước ngoài theo hợp đồng",
+   "ngay_ban_hanh": "15/07/2026",
+   "loai_van_ban": "Nghị định",
+   "ngay_co_hieu_luc": "10/09/2026",
+   "ngay_het_hieu_luc": null,
+   "co_quan_ban_hanh": "Chính phủ",
+   "tinh_trang_hieu_luc": "Còn hiệu lực"
+  },
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "153913",
+    "other_so_ky_hieu": "12/2022/NĐ-CP",
+    "other_status": "Hết hiệu lực toàn bộ"
+   }
+  ]
+ }
+]

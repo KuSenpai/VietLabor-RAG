@@ -1,0 +1,8 @@
+# Chỉ thư viện app cần lúc chạy (gradio do Space tự cài theo sdk_version trong README).
+# Bản torch CPU: nhẹ hơn bản CUDA, Space CPU Basic không có GPU.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1
+numpy==2.4.6
+scipy==1.17.1
+transformers==5.27.1
+sentence-transformers==6.3.0

@@ -1,0 +1,32 @@
+{
+ "V4": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 0.9444444444444444,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.9477124183006536,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.05555555555555555,
+  "number_correct": 0.5,
+  "n_number": 2,
+  "p50_s": 2.0067679499989026,
+  "p95_s": 16.63266849500142,
+  "tokens": 2081.6,
+  "llm_calls": 1.1
+ },
+ "V5": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8796296296296295,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 0.5,
+  "n_number": 2,
+  "p50_s": 2.736259400000563,
+  "p95_s": 13.970543254991235,
+  "tokens": 2017.55,
+  "llm_calls": 1.1
+ }
+}

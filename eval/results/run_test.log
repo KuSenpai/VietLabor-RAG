@@ -1,0 +1,106 @@
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:   5%|▌         | 20/391 [00:00<00:01, 198.43it/s]Loading weights:  10%|█         | 40/391 [00:00<00:02, 161.05it/s]Loading weights:  18%|█▊        | 69/391 [00:00<00:01, 196.40it/s]Loading weights:  23%|██▎       | 89/391 [00:00<00:02, 146.52it/s]Loading weights:  28%|██▊       | 108/391 [00:00<00:02, 135.77it/s]Loading weights:  36%|███▋      | 142/391 [00:00<00:01, 182.36it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 469.18it/s]
+  V4 t01 4.1s cite=5/5 refused=False
+  V4 t02 5.3s cite=1/1 refused=False
+  V4 t03 3.8s cite=1/1 refused=False
+  V4 t04 2.8s cite=3/3 refused=False
+  V4 t05 2.4s cite=2/3 refused=False
+  V4 t06 1.5s cite=2/2 refused=False
+  V4 t07 3.5s cite=2/2 refused=False
+  V4 t08 3.8s cite=7/7 refused=False
+  V4 t09 4.0s cite=3/3 refused=False
+  V4 t10 2.8s cite=1/1 refused=False
+  V4 t11 3.3s cite=2/2 refused=False
+  V4 t12 2.8s cite=2/2 refused=False
+  V4 t13 2.6s cite=1/1 refused=False
+  V4 t14 2.4s cite=2/2 refused=False
+  V4 t15 2.6s cite=1/1 refused=False
+  V4 t16 2.5s cite=3/3 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  [gemini] HTTP 429, thử lại sau 10s
+  V4 t17 18.9s cite=5/5 refused=False
+  V4 t18 3.5s cite=2/2 refused=False
+  V4 t19 3.4s cite=2/2 refused=False
+  V4 t20 5.6s cite=5/5 refused=False
+  V4 t21 3.5s cite=2/2 refused=False
+  V4 t22 2.7s cite=0/0 refused=True
+  V4 t23 2.4s cite=0/0 refused=True
+  V4 t24 4.4s cite=7/7 refused=False
+  V4 t25 3.2s cite=1/1 refused=False
+  V4 t26 3.8s cite=1/1 refused=False
+  V4 t27 3.2s cite=6/6 refused=False
+  V4 t28 3.8s cite=2/2 refused=False
+  V4 t29 2.0s cite=1/1 refused=False
+  V4 t30 1.4s cite=2/2 refused=False
+  V4 t31 1.3s cite=0/0 refused=True
+  V4 t32 1.5s cite=1/1 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  V4 t33 7.4s cite=4/4 refused=False
+  V4 t34 1.8s cite=2/2 refused=False
+  V4 t35 2.2s cite=6/6 refused=False
+  V4 t36 1.7s cite=2/2 refused=False
+  V4 t37 1.3s cite=0/0 refused=True
+  V4 t38 1.4s cite=0/0 refused=True
+  V4 t39 1.2s cite=0/0 refused=True
+  V4 t40 1.2s cite=0/0 refused=True
+  V4 t41 1.3s cite=0/0 refused=True
+  V4 t42 2.5s cite=3/3 refused=False
+  V4 t43 2.2s cite=1/1 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  V4 t44 7.9s cite=2/2 refused=False
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 7/393 [00:00<00:05, 65.68it/s]Loading weights:   4%|▎         | 14/393 [00:00<00:08, 43.81it/s]Loading weights:  12%|█▏        | 49/393 [00:00<00:02, 139.68it/s]Loading weights:  17%|█▋        | 65/393 [00:00<00:02, 139.67it/s]Loading weights:  24%|██▍       | 96/393 [00:00<00:01, 179.16it/s]Loading weights:  30%|██▉       | 117/393 [00:00<00:01, 180.58it/s]Loading weights:  36%|███▌      | 141/393 [00:00<00:01, 193.91it/s]Loading weights:  41%|████      | 161/393 [00:00<00:01, 191.12it/s]Loading weights:  46%|████▌     | 181/393 [00:01<00:01, 187.99it/s]Loading weights:  53%|█████▎    | 208/393 [00:01<00:00, 198.56it/s]Loading weights:  58%|█████▊    | 228/393 [00:01<00:00, 195.55it/s]Loading weights:  64%|██████▎   | 250/393 [00:01<00:00, 198.71it/s]Loading weights:  69%|██████▉   | 271/393 [00:01<00:00, 199.32it/s]Loading weights:  74%|███████▍  | 291/393 [00:01<00:00, 182.98it/s]Loading weights:  79%|███████▉  | 310/393 [00:01<00:00, 184.59it/s]Loading weights:  84%|████████▍ | 331/393 [00:01<00:00, 191.50it/s]Loading weights:  89%|████████▉ | 351/393 [00:02<00:00, 178.48it/s]Loading weights:  94%|█████████▍| 371/393 [00:02<00:00, 175.02it/s]Loading weights: 100%|██████████| 393/393 [00:02<00:00, 178.69it/s]
+  [gemini] HTTP 429, thử lại sau 5s
+  V5 t01 7.9s cite=6/6 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  [gemini] HTTP 429, thử lại sau 10s
+  [gemini] HTTP 429, thử lại sau 20s
+  V5 t02 38.6s cite=1/1 refused=False
+  V5 t03 2.7s cite=1/1 refused=False
+  V5 t04 3.2s cite=3/3 refused=False
+  V5 t05 2.6s cite=2/2 refused=False
+  V5 t06 2.8s cite=6/6 refused=False
+  V5 t07 2.6s cite=2/4 refused=False
+  V5 t08 2.6s cite=4/4 refused=False
+  V5 t09 2.7s cite=1/1 refused=False
+  V5 t10 2.1s cite=1/1 refused=False
+  V5 t11 2.6s cite=1/1 refused=False
+  V5 t12 2.1s cite=2/2 refused=False
+  V5 t13 2.3s cite=1/1 refused=False
+  V5 t14 2.8s cite=2/2 refused=False
+  V5 t15 2.4s cite=1/1 refused=False
+  V5 t16 2.5s cite=3/3 refused=False
+  V5 t17 2.4s cite=3/3 refused=False
+  V5 t18 2.8s cite=3/4 refused=False
+  V5 t19 2.4s cite=1/1 refused=False
+  V5 t20 2.5s cite=1/1 refused=False
+  V5 t21 2.6s cite=5/5 refused=False
+  V5 t22 2.3s cite=0/0 refused=True
+  V5 t23 2.4s cite=0/0 refused=True
+  V5 t24 3.1s cite=6/6 refused=False
+  V5 t25 2.7s cite=1/1 refused=False
+  V5 t26 2.4s cite=1/1 refused=False
+  V5 t27 3.0s cite=4/4 refused=False
+  V5 t28 2.5s cite=3/3 refused=False
+  V5 t29 2.4s cite=2/2 refused=False
+  V5 t30 2.4s cite=2/2 refused=False
+  V5 t31 2.2s cite=0/0 refused=True
+  V5 t32 2.5s cite=2/2 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  [gemini] HTTP 429, thử lại sau 10s
+  V5 t33 18.4s cite=4/4 refused=False
+  V5 t34 3.1s cite=6/6 refused=False
+  V5 t35 2.9s cite=2/2 refused=False
+  V5 t36 3.1s cite=1/1 refused=False
+  V5 t37 2.4s cite=0/0 refused=True
+  V5 t38 2.4s cite=0/0 refused=True
+  V5 t39 2.2s cite=0/0 refused=True
+  V5 t40 2.3s cite=0/0 refused=True
+  V5 t41 2.3s cite=0/0 refused=True
+  V5 t42 3.6s cite=3/3 refused=False
+  V5 t43 3.3s cite=1/1 refused=False
+  V5 t44 3.6s cite=5/5 refused=False
+
+test
+| Config | Hit@5 | Có trích dẫn | Trích dẫn hợp lệ | Trích dẫn trúng gold | Từ chối đúng | Từ chối nhầm | Số đúng | p50 / p95 (s) | token/câu | LLM call/câu |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V4 | 0.87 | 0.92 | 0.99 | 0.78 | 1.00 | 0.08 | 0.70 (n=10) | 2.7 / 7.1 | 2262 | 1.07 |
+| V5 | 0.90 | 0.92 | 0.98 | 0.80 | 1.00 | 0.08 | 0.80 (n=10) | 2.6 / 7.2 | 2131 | 1.07 |

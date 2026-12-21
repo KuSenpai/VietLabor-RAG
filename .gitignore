@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+# HTML gốc tải lại được bằng: python src/ingest.py (ghim theo commit HF)
+data/raw/
+.env
+# Cache tách từ + embedding (~0,7 GB), tạo lại bằng: python src/eval_retrieval.py
+data/cache/
+# Trace agent có câu hỏi của người dùng
+logs/
+.pytest_cache/
+# Cấu hình riêng của Claude Code trên máy này
+.claude/
+# Bullet CV và chuẩn bị phỏng vấn, giữ riêng
+docs/03_lo_trinh_va_cv.md

@@ -1,0 +1,19 @@
+beautifulsoup4==4.15.0
+huggingface_hub==2.7.0
+pandas==3.1.2
+pyarrow==26.0.1
+# Tuần 2: retrieval. torch bản CUDA: pip install torch --index-url https://download.pytorch.org/whl/cu130
+numpy==2.4.6
+scipy==1.17.1
+torch==2.14.1
+transformers==5.27.1
+sentence-transformers==6.3.0
+pyvi==0.1.1
+underthesea==9.5.0
+# Tuần 3: văn bản ngoài dataset dạng PDF (bản dự phòng NĐ 283/2026 mã hoá AES nên cần cryptography)
+pypdf==7.4.2
+cryptography==51.0.1
+# Tuần 5: giao diện
+gradio==6.34.0
+# Tuần 6: chạy test
+pytest==9.2.0

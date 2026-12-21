@@ -1,0 +1,1040 @@
+{
+ "139264": {
+  "title": "Bộ Luật lao động số 45/2019/QH14",
+  "so_ky_hieu": "45/2019/QH14",
+  "ngay_ban_hanh": "20/11/2019",
+  "loai_van_ban": "Bộ luật",
+  "ngay_co_hieu_luc": "01/01/2021",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": null,
+  "ngay_dang_cong_bao": null,
+  "nganh": null,
+  "linh_vuc": "Chưa phân loại",
+  "co_quan_ban_hanh": "Quốc hội",
+  "chuc_danh": "Nữ Chủ tịch quốc hội",
+  "nguoi_ky": "Nguyễn Thị Kim Ngân",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Hết hiệu lực một phần",
+  "id": "139264",
+  "short_name": "Bộ luật Lao động 2019",
+  "aliases": [
+   "Bộ luật Lao động"
+  ],
+  "status_source": "Hết hiệu lực một phần",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "46744",
+    "other_so_ky_hieu": "58/2014/QH13",
+    "other_title": "Luật Bảo hiểm xã hội số 58/2014/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản hết hiệu lực",
+    "other_id": "27615",
+    "other_so_ky_hieu": "10/2012/QH13",
+    "other_title": "Bộ luật Lao động số 10/2012/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản bổ sung",
+    "other_id": "161263",
+    "other_so_ky_hieu": "19/2023/QH15",
+    "other_title": "Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản quy định hết hiệu lực 1 phần",
+    "other_id": "175027",
+    "other_so_ky_hieu": "41/2024/QH15",
+    "other_title": "Luật Bảo hiểm xã hội",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "96115",
+    "other_so_ky_hieu": "92/2015/QH13",
+    "other_title": "Bộ luật Tố tụng dân sự số 92/2015/QH13",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "185164",
+    "other_so_ky_hieu": "325/2025/NĐ-CP",
+    "other_title": "Nghị định số 325/2025/NĐ-CP Về lao động, việc làm và an sinh xã hội trong Trung tâm tài chính quốc tế tại Việt Nam",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "96115",
+    "other_so_ky_hieu": "92/2015/QH13",
+    "other_title": "Bộ luật Tố tụng dân sự số 92/2015/QH13",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản được sửa đổi",
+    "other_id": "142881",
+    "other_so_ky_hieu": "59/2020/QH14",
+    "other_title": "doanh nghiệp",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "27615",
+    "other_so_ky_hieu": "10/2012/QH13",
+    "other_title": "Bộ luật Lao động số 10/2012/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "161263",
+    "other_so_ky_hieu": "19/2023/QH15",
+    "other_title": "Luật Bảo vệ quyền lợi người tiêu dùng số 19/2023/QH15",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "166406",
+    "other_so_ky_hieu": "10/2024/QĐ-UBND",
+    "other_title": "Quyết định số 10/2024/QĐ-UBND Ban hành Quy chế quản lý, hoạt động của hòa giải viên lao động trên địa bàn tinh Quảng Ninh",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "96121",
+    "other_so_ky_hieu": "99/2015/QH13",
+    "other_title": "Luật Tổ chức cơ quan điều tra hình sự số 99/2015/QH13",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "158928",
+    "other_so_ky_hieu": "98/2022/NQ-HĐND",
+    "other_title": "Nghị quyết số 98/2022/NQ-HĐND Một số chính sách phát triển văn hóa, thể thao và du lịch tỉnh Hà Tĩnh giai đoạn 2023 - 2025",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "165549",
+    "other_so_ky_hieu": "31/2023/NQ-HĐND",
+    "other_title": "Nghị quyết số 31/2023/NQ-HĐND Về việc bãi bỏ Nghị quyết số 94/2017/NQ-HĐND ngày 13/12/2017 của HĐND tỉnh về việc thí điểm áp dụng một số chính sách đối với người làm việc theo chế độ hợp đồng tại các đơn vị sự nghiệp công lập thuộc tỉnh Quảng Ninh",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "179989",
+    "other_so_ky_hieu": "71/2025/QH15",
+    "other_title": "Luật Công nghiệp công nghệ số số 71/2025/QH15",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "152669",
+    "other_so_ky_hieu": "152/2020/NĐ-CP",
+    "other_title": "Nghị định số 152/2020/NĐ-CP Quy định về người lao động nước ngoài làm việc tại Việt Nam và tuyển dụng, quản lý người lao động Việt Nam làm việc cho tổ chức, cá nhân nước ngoài tại Việt Nam",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "152670",
+    "other_so_ky_hieu": "09/2020/TT-BLĐTBXH",
+    "other_title": "Thông tư số 09/2020/TT-BLĐTBXH Quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về lao động chưa thành niên",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản bị hết hiệu lực 1 phần",
+    "other_id": "175027",
+    "other_so_ky_hieu": "41/2024/QH15",
+    "other_title": "Luật Bảo hiểm xã hội",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184625",
+    "other_so_ky_hieu": "318/2025/NĐ-CP",
+    "other_title": "Nghị định số 318/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về đăng ký lao động và hệ thống thông tin thị trường lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Hợp nhất",
+    "other_id": "175590",
+    "other_so_ky_hieu": "11/VBHN-VPQH",
+    "other_title": "Văn bản hợp nhất số 11/VBHN-VPQH Tố tụng dân sự",
+    "other_status": "Chưa xác định"
+   }
+  ]
+ },
+ "152668": {
+  "title": "Nghị định số 145/2020/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Bộ luật Lao động về điều kiện lao động và quan hệ lao động",
+  "so_ky_hieu": "145/2020/NĐ-CP",
+  "ngay_ban_hanh": "14/12/2020",
+  "loai_van_ban": "Nghị định",
+  "ngay_co_hieu_luc": "01/02/2021",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": "Cổng thông tin điện tử của Chính phủ",
+  "ngay_dang_cong_bao": null,
+  "nganh": "Lao động - Thương binh và Xã hội",
+  "linh_vuc": "Chưa phân loại",
+  "co_quan_ban_hanh": "Chính phủ",
+  "chuc_danh": "Thủ tướng Chính phủ",
+  "nguoi_ky": "Nguyễn Xuân Phúc",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Hết hiệu lực một phần",
+  "id": "152668",
+  "short_name": "Nghị định 145/2020/NĐ-CP",
+  "aliases": [
+   "Nghị định số 145/2020/NĐ-CP"
+  ],
+  "status_source": "Hết hiệu lực một phần",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Văn bản HD, QĐ chi tiết",
+    "other_id": "176798",
+    "other_so_ky_hieu": "122/2024/TT-BQP",
+    "other_title": "Thông tư số 122/2024/TT-BQP Quy định về thực hiện dân chủ ở cơ sở trong Quân đội nhân dân Việt Nam",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "34095",
+    "other_so_ky_hieu": "27/2014/NĐ-CP",
+    "other_title": "Nghị định số 27/2014/NĐ-CP Quy định chi tiết thi hành một số điều của Bộ luật Lao động về lao động là người giúp việc gia đình",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "48298",
+    "other_so_ky_hieu": "05/2015/NĐ-CP",
+    "other_title": "Nghị định số 05/2015/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số nội dung của Bộ luật Lao động",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "134611",
+    "other_so_ky_hieu": "29/2019/NĐ-CP",
+    "other_title": "Nghị định số 29/2019/NĐ-CP Quy định chi tiết thi hành Khoản 3 Điều 54 Bộ luật lao động về việc cấp phép hoạt động cho thuê lại lao động, việc ký quỹ và danh mục công việc được thực hiện cho thuê lại lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "30472",
+    "other_so_ky_hieu": "41/2013/NĐ-CP",
+    "other_title": "Nghị định số 41/2013/NĐ-CP Quy định chi tiết thi hành Điều 220 của Bộ luật Lao động về danh mục đơn vị sử dụng lao động không được đình công và giải quyết yêu cầu của tập thể lao động ở đơn vị sử dụng lao động không được đình công",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "132028",
+    "other_so_ky_hieu": "149/2018/NĐ-CP",
+    "other_title": "Nghị định số 149/2018/NĐ-CP Quy định chi tiết khoản 3 Điều 63 của Bộ luật lao động về thực hiện quy chế dân chủ ở cơ sở tại nơi làm việc",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "131643",
+    "other_so_ky_hieu": "148/2018/NĐ-CP",
+    "other_title": "Nghị định số 148/2018/NĐ-CP Sửa đổi, bổ sung một số điều của Nghị định số 05/2015/NĐ-CP ngày 12/01/2015 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số nội dung của Bộ luật lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "84922",
+    "other_so_ky_hieu": "85/2015/NĐ-CP",
+    "other_title": "Nghị định số 85/2015/NĐ-CP Quy định chi tiết một số điều của Bộ luật Lao động về chính sách đối với lao động nữ",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "30466",
+    "other_so_ky_hieu": "49/2013/NĐ-CP",
+    "other_title": "Nghị định số 49/2013/NĐ-CP Hướng dẫn Bộ luật Lao động về tiền lương",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "30460",
+    "other_so_ky_hieu": "45/2013/NĐ-CP",
+    "other_title": "Nghị định số 45/2013/NĐ-CP Quy định chi tiết một số điều của Bộ luật Lao động về thời giờ làm việc, thời giờ nghỉ ngơi và an toàn lao động, vệ sinh lao động",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "33381",
+    "other_so_ky_hieu": "03/2014/NĐ-CP",
+    "other_title": "Nghị định số 03/2014/NĐ-CP Quy định chi tiết thi hành một số điều của Bộ luật Lao động về việc làm",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "30467",
+    "other_so_ky_hieu": "46/2013/NĐ-CP",
+    "other_title": "Nghị định số 46/2013/NĐ-CP Hướng dẫn Bộ luật Lao động về tranh chấp lao động",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "32526",
+    "other_so_ky_hieu": "44/2013/NĐ-CP",
+    "other_title": "Nghị định số 44/2013/NĐ-CP Quy định chi tiết thi hành một số điều của Bộ luật Lao động về hợp đồng lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Bãi bỏ",
+    "other_id": "131010",
+    "other_so_ky_hieu": "121/2018/NĐ-CP",
+    "other_title": "Nghị định số 121/2018/NĐ-CP Sửa đổi, bổ sung một số điều của Nghị định số 49/2013/NĐ-CP ngày 14/5/2013 của Chính Phủ quy định chi tiết thi hành một số điều của Bộ luật Lao động về tiền lương",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "158798",
+    "other_so_ky_hieu": "35/2022/NĐ-CP",
+    "other_title": "Nghị định số 35/2022/NĐ-CP Quy định về quản lý khu công nghiệp và khu kinh tế",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "183894",
+    "other_so_ky_hieu": "21/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 21/2025/NQ-HĐND Quy định mức hỗ trợ đối với trẻ em mầm non, giáo viên mầm non làm việc tại nhà trẻ, lớp mẫu giáo dân lập, tư thục ở nơi có nhiều lao động trên địa bàn tỉnh Vĩnh Long",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "183174",
+    "other_so_ky_hieu": "07/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 07/2025/NQ-HĐND Quy định chế độ công tác phí, chi hội nghị; chế độ tiếp khách nước ngoài vào làm việc, tổ chức hội nghị, hội thảo quốc tế và tiếp khách trong nước trên địa bàn tỉnh Tuyên Quang",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "185561",
+    "other_so_ky_hieu": "337/2025/NĐ-CP",
+    "other_title": "Nghị định số 337/2025/NĐ-CP Quy định về hợp đồng lao động điện tử",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "153821",
+    "other_so_ky_hieu": "01/2022/TT-BLĐTBXH",
+    "other_title": "Thông tư số 01/2022/TT-BLĐTBXH Hướng dẫn thu thập, lưu trữ, tổng hợp thông tin thị trường lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "186416",
+    "other_so_ky_hieu": "15/2025/NQ--HĐND",
+    "other_title": "Nghị quyết số 15/2025/NQ--HĐND Quy định mức chi đảm bảo cho các hoạt động kiểm soát thủ tục hành chính trên địa bàn tỉnh Lào Cai",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184768",
+    "other_so_ky_hieu": "106/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 106/2025/NQ-HĐND Quy định mức chi cho các hoạt động kiểm soát thủ tục hành chính trên địa bàn tỉnh Lai Châu",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "185249",
+    "other_so_ky_hieu": "28/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 28/2025/NQ-HĐND Quy định nội dung chi, mức chi cho đơn vị quản lý Khu công nghệ thông tin tập trung Công viên phần mềm Đà Nẵng",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "165573",
+    "other_so_ky_hieu": "10/2024/NĐ-CP",
+    "other_title": "Nghị định số 10/2024/NĐ-CP Quy định về khu công nghệ cao",
+    "other_status": "Còn hiệu lực"
+   }
+  ]
+ },
+ "146696": {
+  "title": "Thông tư số 10/2020/TT-BLĐTBXH Quy định chi tiết và hướng dẫn thi hành một số điều, khoản sau đây của Bộ luật Lao động về nội dung của Hợp đồng lao động, hội đồng thương lượng tập thể và nghề, công việc có ảnh hưởng xấu tới chức năng sinh sản, nuôi con",
+  "so_ky_hieu": "10/2020/TT-BLĐTBXH",
+  "ngay_ban_hanh": "12/11/2020",
+  "loai_van_ban": "Thông tư",
+  "ngay_co_hieu_luc": "01/01/2021",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": null,
+  "ngay_dang_cong_bao": null,
+  "nganh": null,
+  "linh_vuc": "Chưa phân loại",
+  "co_quan_ban_hanh": "Bộ Lao động - Thương binh và Xã hội",
+  "chuc_danh": "Bộ trưởng",
+  "nguoi_ky": "Đào Ngọc Dung",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "146696",
+  "short_name": "Thông tư 10/2020/TT-BLĐTBXH",
+  "aliases": [],
+  "status_source": "Còn hiệu lực",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "122203",
+    "other_so_ky_hieu": "47/2015/TT-BLĐTBXH",
+    "other_title": "Thông tư số 47/2015/TT-BLĐTBXH Hướng dẫn thực hiện một số điều về hợp đồng lao động, kỷ luật lao động, trách nhiệm vật chất của Nghị định số 05/2015/NĐ-CP ngày 12 tháng 01 năm 2015 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số nội dung của Bộ luật lao động",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "43643",
+    "other_so_ky_hieu": "26/2013/TT-BLĐTBXH",
+    "other_title": "Thông tư số 26/2013/TT-BLĐTBXH Ban hành Danh mục công việc không được sử dụng lao động nữ",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "43643",
+    "other_so_ky_hieu": "26/2013/TT-BLĐTBXH",
+    "other_title": "Thông tư số 26/2013/TT-BLĐTBXH Ban hành Danh mục công việc không được sử dụng lao động nữ",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "122203",
+    "other_so_ky_hieu": "47/2015/TT-BLĐTBXH",
+    "other_title": "Thông tư số 47/2015/TT-BLĐTBXH Hướng dẫn thực hiện một số điều về hợp đồng lao động, kỷ luật lao động, trách nhiệm vật chất của Nghị định số 05/2015/NĐ-CP ngày 12 tháng 01 năm 2015 của Chính phủ quy định chi tiết và hướng dẫn thi hành một số nội dung của Bộ luật lao động",
+    "other_status": "Hết hiệu lực toàn bộ"
+   }
+  ]
+ },
+ "183939": {
+  "title": "Nghị định số 293/2025/NĐ-CP Quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động",
+  "so_ky_hieu": "293/2025/NĐ-CP",
+  "ngay_ban_hanh": "10/11/2025",
+  "loai_van_ban": "Nghị định",
+  "ngay_co_hieu_luc": "01/01/2026",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": null,
+  "ngay_dang_cong_bao": null,
+  "nganh": "Nội vụ",
+  "linh_vuc": "Tiền lương",
+  "co_quan_ban_hanh": "Chính phủ",
+  "chuc_danh": "Phó Thủ tướng Chính phủ",
+  "nguoi_ky": "Hồ Đức Phớc",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "183939",
+  "short_name": "Nghị định 293/2025/NĐ-CP (lương tối thiểu)",
+  "aliases": [],
+  "status_source": "Còn hiệu lực",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Bãi bỏ",
+    "other_id": "178260",
+    "other_so_ky_hieu": "128/2025/NĐ-CP",
+    "other_title": "Nghị định số 128/2025/NĐ-CP Quy định về phân quyền, phân cấp trong quản lý nhà nước lĩnh vực nội vụ",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "168670",
+    "other_so_ky_hieu": "74/2024/NĐ-CP",
+    "other_title": "Nghị định số 74/2024/NĐ-CP Quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động.",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực 1 phần",
+    "other_id": "178260",
+    "other_so_ky_hieu": "128/2025/NĐ-CP",
+    "other_title": "Nghị định số 128/2025/NĐ-CP Quy định về phân quyền, phân cấp trong quản lý nhà nước lĩnh vực nội vụ",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "168670",
+    "other_so_ky_hieu": "74/2024/NĐ-CP",
+    "other_title": "Nghị định số 74/2024/NĐ-CP Quy định mức lương tối thiểu đối với người lao động làm việc theo hợp đồng lao động.",
+    "other_status": "Hết hiệu lực toàn bộ"
+   }
+  ]
+ },
+ "175027": {
+  "title": "Luật Bảo hiểm xã hội",
+  "so_ky_hieu": "41/2024/QH15",
+  "ngay_ban_hanh": "29/06/2024",
+  "loai_van_ban": "Luật",
+  "ngay_co_hieu_luc": "01/07/2025",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": "Cổng thông tin điện tử Chính phủ",
+  "ngay_dang_cong_bao": null,
+  "nganh": "Lao động - Thương binh và Xã hội",
+  "linh_vuc": "Bảo hiểm xã hội",
+  "co_quan_ban_hanh": "Quốc hội",
+  "chuc_danh": "Chủ tịch Quốc hội",
+  "nguoi_ky": "Trần Thanh Mẫn",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "175027",
+  "short_name": "Luật Bảo hiểm xã hội 2024",
+  "aliases": [
+   "Luật Bảo hiểm xã hội"
+  ],
+  "status_source": "Hết hiệu lực toàn bộ",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Văn bản HD, QĐ chi tiết",
+    "other_id": "184035",
+    "other_so_ky_hieu": "176/2025/NĐ-CP",
+    "other_title": "Nghị định số 176/2025/NĐ-CP hướng dẫn Luật Bảo hiểm xã hội về trợ cấp hưu trí xã hội",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "179273",
+    "other_so_ky_hieu": "74/2025/QH15",
+    "other_title": "Luật Việc làm số 74/2025/QH15",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "70811",
+    "other_so_ky_hieu": "84/2015/QH13",
+    "other_title": "Luật An toàn, vệ sinh lao động số 84/2015/QH13",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Bãi bỏ",
+    "other_id": "46744",
+    "other_so_ky_hieu": "58/2014/QH13",
+    "other_title": "Luật Bảo hiểm xã hội số 58/2014/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản hết hiệu lực",
+    "other_id": "70824",
+    "other_so_ky_hieu": "93/2015/QH13",
+    "other_title": "Nghị quyết số 93/2015/QH13 Về việc thực hiện chính sách hưởng bảo hiểm xã hội một lần đối với người lao động",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản bị hết hiệu lực 1 phần",
+    "other_id": "132982",
+    "other_so_ky_hieu": "35/2018/QH14",
+    "other_title": "Luật Sửa đổi, bổ sung một số điều của 37 luật có liên quan đến quy hoạch số 35/2018/QH14",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản HD, QĐ chi tiết",
+    "other_id": "181703",
+    "other_so_ky_hieu": "90/2025/TT-BQP",
+    "other_title": "Thông tư số 90/2025/TT-BQP hướng dẫn thực hiện bảo hiểm xã hội bắt buộc đối với quân nhân và người làm công tác cơ yếu hưởng lương như đối với quân nhân",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản HD, QĐ chi tiết",
+    "other_id": "179729",
+    "other_so_ky_hieu": "25/2025/TT-BYT",
+    "other_title": "Thông tư số 25/2025/TT-BYT hướng dẫn Luật Bảo hiểm xã hội, Luật An toàn, vệ sinh lao động về lĩnh vực y tế và Luật Khám bệnh, chữa bệnh do Bộ trưởng Bộ Y tế ban hành",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản HD, QĐ chi tiết",
+    "other_id": "179780",
+    "other_so_ky_hieu": "157/2025/NĐ-CP",
+    "other_title": "Nghị định số 157/2025/NĐ-CP Quy định chi tiết và biện pháp thi hành một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc đối với quân nhân, công an nhân dân, dân quân thường trực và người làm công tác cơ yếu hưởng lương như đối với quân nhân",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "out",
+    "relationship": "Văn bản bị hết hiệu lực 1 phần",
+    "other_id": "139264",
+    "other_so_ky_hieu": "45/2019/QH14",
+    "other_title": "Bộ Luật lao động số 45/2019/QH14",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "81cb78c0-6003-11f1-9915-13d8459896e9",
+    "other_so_ky_hieu": "85/2026/NĐ-CP",
+    "other_title": "Nghị định 85/2026/NĐ-CP Về bảo hiểm hưu trí bổ sung",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "179729",
+    "other_so_ky_hieu": "25/2025/TT-BYT",
+    "other_title": "Thông tư số 25/2025/TT-BYT hướng dẫn Luật Bảo hiểm xã hội, Luật An toàn, vệ sinh lao động về lĩnh vực y tế và Luật Khám bệnh, chữa bệnh do Bộ trưởng Bộ Y tế ban hành",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184625",
+    "other_so_ky_hieu": "318/2025/NĐ-CP",
+    "other_title": "Nghị định số 318/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về đăng ký lao động và hệ thống thông tin thị trường lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "46744",
+    "other_so_ky_hieu": "58/2014/QH13",
+    "other_title": "Luật Bảo hiểm xã hội số 58/2014/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "70824",
+    "other_so_ky_hieu": "93/2015/QH13",
+    "other_title": "Nghị quyết số 93/2015/QH13 Về việc thực hiện chính sách hưởng bảo hiểm xã hội một lần đối với người lao động",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "96116",
+    "other_so_ky_hieu": "94/2015/QH13",
+    "other_title": "Luật Thi hành tạm giữ, tạm giam số 94/2015/QH13",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184125",
+    "other_so_ky_hieu": "63/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 63/2025/NQ-HĐND Quy định mức chuẩn trợ giúp xã hội và chính sách trợ giúp xã hội của thành phố Hà Nội",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực 1 phần",
+    "other_id": "139264",
+    "other_so_ky_hieu": "45/2019/QH14",
+    "other_title": "Bộ Luật lao động số 45/2019/QH14",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "179140",
+    "other_so_ky_hieu": "164/2025/NĐ-CP",
+    "other_title": "Nghị định số 164/2025/NĐ-CP Quy định về giao dịch điện tử trong lĩnh vực bảo hiểm xã hội và Cơ sở dữ liệu quốc gia về bảo hiểm",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "185164",
+    "other_so_ky_hieu": "325/2025/NĐ-CP",
+    "other_title": "Nghị định số 325/2025/NĐ-CP Về lao động, việc làm và an sinh xã hội trong Trung tâm tài chính quốc tế tại Việt Nam",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Hợp nhất",
+    "other_id": "182335",
+    "other_so_ky_hieu": "58/VBHN-VPQH",
+    "other_title": "VĂN BẢN HỢP NHẤT SỐ 58/VBHN-VPQH BẢO HIỂM XÃ HỘI",
+    "other_status": "Chưa xác định"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "143470",
+    "other_so_ky_hieu": "88/2020/NĐ-CP",
+    "other_title": "Nghị định số 88/2020/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Luật An toàn, vệ sinh lao động về bảo hiểm tai nạn lao động, bệnh nghề nghiệp bắt buộc",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "179149",
+    "other_so_ky_hieu": "159/2025/NĐ-CP",
+    "other_title": "Nghị định số 159/2025/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội tự nguyện",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực 1 phần",
+    "other_id": "70811",
+    "other_so_ky_hieu": "84/2015/QH13",
+    "other_title": "Luật An toàn, vệ sinh lao động số 84/2015/QH13",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực 1 phần",
+    "other_id": "132982",
+    "other_so_ky_hieu": "35/2018/QH14",
+    "other_title": "Luật Sửa đổi, bổ sung một số điều của 37 luật có liên quan đến quy hoạch số 35/2018/QH14",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Thay thế",
+    "other_id": "179273",
+    "other_so_ky_hieu": "74/2025/QH15",
+    "other_title": "Luật Việc làm số 74/2025/QH15",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "179262",
+    "other_so_ky_hieu": "73/2025/QH15",
+    "other_title": "Luật Nhà giáo số 73/2025/QH15",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "187119",
+    "other_so_ky_hieu": "274/2025/NĐ-CP",
+    "other_title": "Nghị định số 274/2025/NĐ-CP Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về chậm đóng, trốn đóng bảo hiểm xã hội bắt buộc, bảo hiểm thất nghiệp; khiếu nại, tố cáo về bảo hiểm xã hội",
+    "other_status": "Còn hiệu lực"
+   }
+  ],
+  "status_note": "Nguồn dữ liệu ghi 'Hết hiệu lực toàn bộ' từ 01/01/2026 vì quan hệ 'Thay thế' từ Luật Việc làm 74/2025/QH15. Đây là lỗi crawler: khoản 2 Điều 54 Luật Việc làm 2025 chỉ chấm dứt hiệu lực của 'Luật Việc làm số 38/2013/QH13 đã được sửa đổi, bổ sung một số điều theo Luật số 41/2024/QH15'. [cần kiểm tra lại trên vbpl.vn bằng tay]"
+ },
+ "178757": {
+  "title": "Nghị định số 158/2025/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc",
+  "so_ky_hieu": "158/2025/NĐ-CP",
+  "ngay_ban_hanh": "25/06/2025",
+  "loai_van_ban": "Nghị định",
+  "ngay_co_hieu_luc": "01/07/2025",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": "Moha",
+  "ngay_dang_cong_bao": null,
+  "nganh": "Nội vụ",
+  "linh_vuc": "Bảo hiểm xã hội",
+  "co_quan_ban_hanh": "Chính phủ",
+  "chuc_danh": "Phó Thủ tướng Chính phủ",
+  "nguoi_ky": "Hồ Đức Phớc",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "178757",
+  "short_name": "Nghị định 158/2025/NĐ-CP (BHXH bắt buộc)",
+  "aliases": [],
+  "status_source": "Còn hiệu lực",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "142815",
+    "other_so_ky_hieu": "58/2020/NĐ-CP",
+    "other_title": "Nghị định số 58/2020/NĐ-CP Quy định mức đóng bảo hiểm xã hội bắt buộc vào Quỹ bảo hiểm tai nạn lao động, bệnh nghề nghiệp",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "94953",
+    "other_so_ky_hieu": "115/2015/NĐ-CP",
+    "other_title": "Nghị định số 115/2015/NĐ-CP Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "152734",
+    "other_so_ky_hieu": "135/2020/NĐ-CP",
+    "other_title": "Nghị định số 135/2020/NĐ-CP Quy định về tuổi nghỉ hưu",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "160747",
+    "other_so_ky_hieu": "33/2023/NĐ-CP",
+    "other_title": "Nghị định số 33/2023/NĐ-CP Quy định về cán bộ, công chức cấp xã và người hoạt động không chuyên trách ở cấp xã, ở thôn, tổ dân phố",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Sửa đổi, bổ sung",
+    "other_id": "143470",
+    "other_so_ky_hieu": "88/2020/NĐ-CP",
+    "other_title": "Nghị định số 88/2020/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Luật An toàn, vệ sinh lao động về bảo hiểm tai nạn lao động, bệnh nghề nghiệp bắt buộc",
+    "other_status": "Hết hiệu lực một phần"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "131592",
+    "other_so_ky_hieu": "143/2018/NĐ-CP",
+    "other_title": "Nghị định số 143/2018/NĐ-CP Quy định chi tiết Luật bảo hiểm xã hội và Luật an toàn, vệ sinh lao động về bảo hiểm xã hội bắt buộc đối với người lao động là công dân nước ngoài làm việc tại Việt Nam",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Hợp nhất",
+    "other_id": "186762",
+    "other_so_ky_hieu": "04/VBHN-BNV",
+    "other_title": "Văn bản hợp nhất số 04/VBHN-BNV Quy định chi tiết và hướng dẫn thi hành một số điều của Luật An toàn, vệ sinh lao động về bảo hiểm tai nạn lao động, bệnh nghề nghiệp bắt buộc",
+    "other_status": "Chưa xác định"
+   },
+   {
+    "direction": "in",
+    "relationship": "Hợp nhất",
+    "other_id": "186741",
+    "other_so_ky_hieu": "05/VBHN-BNV",
+    "other_title": "Văn bản hợp nhất số 05/VBHN-BNV Quy định mức đóng bảo hiểm xã hội bắt buộc vào quỹ bảo hiểm tai nạn lao động, bệnh nghề nghiệp",
+    "other_status": "Chưa xác định"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "186281",
+    "other_so_ky_hieu": "374/2025/NĐ-CP",
+    "other_title": "Nghị định số 374/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về bảo hiểm thất nghiệp",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "179149",
+    "other_so_ky_hieu": "159/2025/NĐ-CP",
+    "other_title": "Nghị định số 159/2025/NĐ-CP Quy định chi tiết và hướng dẫn thi hành một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội tự nguyện",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "131592",
+    "other_so_ky_hieu": "143/2018/NĐ-CP",
+    "other_title": "Nghị định số 143/2018/NĐ-CP Quy định chi tiết Luật bảo hiểm xã hội và Luật an toàn, vệ sinh lao động về bảo hiểm xã hội bắt buộc đối với người lao động là công dân nước ngoài làm việc tại Việt Nam",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "94953",
+    "other_so_ky_hieu": "115/2015/NĐ-CP",
+    "other_title": "Nghị định số 115/2015/NĐ-CP Quy định chi tiết một số điều của Luật Bảo hiểm xã hội về bảo hiểm xã hội bắt buộc",
+    "other_status": "Hết hiệu lực toàn bộ"
+   }
+  ]
+ },
+ "179273": {
+  "title": "Luật Việc làm số 74/2025/QH15",
+  "so_ky_hieu": "74/2025/QH15",
+  "ngay_ban_hanh": "16/06/2025",
+  "loai_van_ban": "Luật",
+  "ngay_co_hieu_luc": "01/01/2026",
+  "ngay_het_hieu_luc": null,
+  "nguon_thu_thap": "Moha",
+  "ngay_dang_cong_bao": null,
+  "nganh": "Nội vụ",
+  "linh_vuc": "Việc làm",
+  "co_quan_ban_hanh": "Quốc hội",
+  "chuc_danh": "Chủ tịch Quốc hội",
+  "nguoi_ky": "Trần Thanh Mẫn",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "179273",
+  "short_name": "Luật Việc làm 2025",
+  "aliases": [
+   "Luật Việc làm"
+  ],
+  "status_source": "Còn hiệu lực",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "32912",
+    "other_so_ky_hieu": "38/2013/QH13",
+    "other_title": "Luật Việc làm số 38/2013/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Bãi bỏ",
+    "other_id": "32912",
+    "other_so_ky_hieu": "38/2013/QH13",
+    "other_title": "Luật Việc làm số 38/2013/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "175027",
+    "other_so_ky_hieu": "41/2024/QH15",
+    "other_title": "Luật Bảo hiểm xã hội",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "32912",
+    "other_so_ky_hieu": "38/2013/QH13",
+    "other_title": "Luật Việc làm số 38/2013/QH13",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Văn bản quy định hết hiệu lực",
+    "other_id": "175027",
+    "other_so_ky_hieu": "41/2024/QH15",
+    "other_title": "Luật Bảo hiểm xã hội",
+    "other_status": "Hết hiệu lực toàn bộ"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "186562",
+    "other_so_ky_hieu": "352/2025/NĐ-CP",
+    "other_title": "Nghị định số 352/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về dịch vụ việc làm",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "185562",
+    "other_so_ky_hieu": "338/2025/NĐ-CP",
+    "other_title": "Nghị định số 338/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về chính sách hỗ trợ việc làm",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184625",
+    "other_so_ky_hieu": "318/2025/NĐ-CP",
+    "other_title": "Nghị định số 318/2025/NĐ-CP Quy định chi tiết một số điều của Luật Việc làm về đăng ký lao động và hệ thống thông tin thị trường lao động",
+    "other_status": "Còn hiệu lực"
+   },
+   {
+    "direction": "in",
+    "relationship": "Quy định chi tiết, hướng dẫn thi hành",
+    "other_id": "184656",
+    "other_so_ky_hieu": "34/2025/NQ-HĐND",
+    "other_title": "Nghị quyết số 34/2025/NQ-HĐND Quy định cơ chế, chính sách tín dụng ưu đãi thông qua ngân hàng chính sách xã hội trên địa bàn tỉnh Ninh Bình",
+    "other_status": "Còn hiệu lực"
+   }
+  ]
+ },
+ "153913": {
+  "title": "Nghị định số 12/2022/NĐ-CP Quy định xử phạt vi phạm hành chính trong lĩnh vực lao động, bảo hiểm xã hội, người lao động Việt Nam đi làm việc ở nước ngoài theo hợp đồng",
+  "so_ky_hieu": "12/2022/NĐ-CP",
+  "ngay_ban_hanh": "17/01/2022",
+  "loai_van_ban": "Nghị định",
+  "ngay_co_hieu_luc": "17/01/2022",
+  "ngay_het_hieu_luc": "10/09/2026",
+  "nguon_thu_thap": "Luật Việt Nam",
+  "ngay_dang_cong_bao": null,
+  "nganh": "Lao động - Thương binh và Xã hội",
+  "linh_vuc": "Lao động, tiền lương, tiền công",
+  "co_quan_ban_hanh": "Chính phủ",
+  "chuc_danh": "Phó Thủ tướng",
+  "nguoi_ky": "Vũ Đức Đam",
+  "pham_vi": "Trung ương",
+  "thong_tin_ap_dung": null,
+  "tinh_trang_hieu_luc": "Hết hiệu lực toàn bộ",
+  "id": "153913",
+  "short_name": "Nghị định 12/2022/NĐ-CP (xử phạt)",
+  "aliases": [],
+  "status_source": "Còn hiệu lực",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "141147",
+    "other_so_ky_hieu": "28/2020/NĐ-CP",
+    "other_title": "Nghị định số 28/2020/NĐ-CP Quy định xử phạt vi phạm hành chính trong lĩnh vực lao động, bảo hiểm xã hội, đưa người lao động Việt Nam đi làm việc ở nước ngoài theo hợp đồng",
+    "other_status": "Còn hiệu lực"
+   }
+  ],
+  "status_note": "Nguồn dữ liệu (bản 2026-08-08) vẫn ghi 'Còn hiệu lực'. Khoản 4 Điều 66 NĐ 283/2026/NĐ-CP: hết hiệu lực từ 10/09/2026 (đã đối chiếu bản scan chính thức trang 99). Vẫn giữ trong corpus vì Điều 67 NĐ 283 cho áp dụng văn bản cũ với vi phạm đã kết thúc trước ngày đó."
+ },
+ "283-2026": {
+  "title": "Nghị định số 283/2026/NĐ-CP Quy định xử phạt vi phạm hành chính trong lĩnh vực lao động, bảo hiểm xã hội, người lao động Việt Nam đi làm việc ở nước ngoài theo hợp đồng",
+  "ngay_ban_hanh": "15/07/2026",
+  "loai_van_ban": "Nghị định",
+  "ngay_co_hieu_luc": "10/09/2026",
+  "ngay_het_hieu_luc": null,
+  "co_quan_ban_hanh": "Chính phủ",
+  "tinh_trang_hieu_luc": "Còn hiệu lực",
+  "id": "283-2026",
+  "so_ky_hieu": "283/2026/NĐ-CP",
+  "short_name": "Nghị định 283/2026/NĐ-CP (xử phạt)",
+  "aliases": [],
+  "status_source": "khai báo tay",
+  "relations": [
+   {
+    "direction": "out",
+    "relationship": "Thay thế",
+    "other_id": "153913",
+    "other_so_ky_hieu": "12/2022/NĐ-CP",
+    "other_status": "Hết hiệu lực toàn bộ"
+   }
+  ],
+  "source": {
+   "url": "https://storage-vnportal.vnpt.vn/qnm-ubnd/7872/Ngh%E1%BB%8B%20%C4%91%E1%BB%8Bnh/283_2026_ND-CP_15072026_1-signed.pdf",
+   "sha256": "1ca76a41123e2558e30a0ed5cd00f46b259bdacb87c44b178ebca83ff970f5ba",
+   "note": "Bản có lớp chữ trên cổng UBND tỉnh Quảng Nam. Bản gốc datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/283-ndcp.signed.pdf (sha256 b99a15a5…) là ảnh scan; đã đối chiếu tay trang 16 và 99."
+  }
+ }
+}

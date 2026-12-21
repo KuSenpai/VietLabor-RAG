@@ -1,0 +1,59 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from rag import check_citations, needs_rewrite  # noqa: E402
+
+
+def test_check_citations():
+    chunks = [{"doc_id": "139264", "dieu": 35, "khoan": [1, 2]}, {"doc_id": "139264", "dieu": 25, "khoan": []}]
+    r = check_citations("Nghỉ [139264:35:2], điểm [139264:35:1:c], thử việc [139264:25] [Câu hỏi]; "
+                        "sai khoản [139264:35:9], sai điều [139264:99], sai cú pháp [139264:35:k2].", chunks)
+    assert r["valid"] == ["139264:35:2", "139264:35:1:c", "139264:25"]
+    assert r["invalid"] == ["139264:35:9", "139264:99", "139264:35:k2"]
+    r = check_citations("Gộp [139264:35:2, 139264:25], khoảng [139264:35:1–2], điểm con [139264:35:1:d:d1], [139264:35:1–9]", chunks)
+    assert r["valid"] == ["139264:35:2", "139264:25", "139264:35:1–2", "139264:35:1:d:d1"] and r["invalid"] == ["139264:35:1–9"]
+    assert check_citations("Không tìm thấy căn cứ trong các văn bản.", chunks)["refused"]
+    # văn bản thêm từ PDF có mã dạng "283-2026"
+    r = check_citations("Phạt [283-2026:15:2] [283-2026:7]", chunks + [{"doc_id": "283-2026", "dieu": 15, "khoan": [2]}])
+    assert r["valid"] == ["283-2026:15:2"] and r["invalid"] == ["283-2026:7"]
+
+
+def test_needs_rewrite():
+    assert needs_rewrite("NLĐ nghi viec ko bao truoc thi phai boi thuong gi cho cty")
+    assert not needs_rewrite("Người lao động nghỉ việc không báo trước thì phải bồi thường gì?")
+
+
+def test_compare():
+    from eval_rag import compare
+    a = [{"hit": h, "false_refuse": None, "num_ok": None, "cprec": None, "refuse_ok": None} for h in (True, False, False, True)]
+    b = [{**x, "hit": True} for x in a]
+    r = compare(a, b)["hit"]
+    assert r["n"] == 4 and r["diff"] == 0.5 and r["win/tie/loss"] == [2, 2, 0] and 0 <= r["ci"][0] <= 0.5 <= r["ci"][1] <= 1
+    assert "num_ok" not in compare(a, b)  # không câu nào có metric -> bỏ qua
+
+
+def test_numbers():
+    from eval_rag import numbers
+    assert numbers("Tổng 27.000.000 đồng, 4,5 năm, 800.000đ và 14 ngày") >= {27000000, 800000, 14}
+
+
+def test_kappa():
+    from eval_judge import kappa
+    assert kappa([1, 1, 0, 0], [1, 1, 0, 0]) == 1.0 and abs(kappa([1, 0, 1, 0], [1, 1, 0, 0])) < 1e-9
+
+
+def test_static_md():
+    from build_static import md
+    h = md("Kết luận **có**:\n- Mức 60% [179273:39:1, 183939:3]\n   0,6 x 10 = 6\nHết.")
+    assert "<strong>có</strong>" in h and h.count("<li>") == 1 and "<br>0,6 x 10 = 6</li>" in h
+    assert 'href="#{q}-179273-39"' in h and 'href="#{q}-183939-3"' in h and h.endswith("<p>Hết.</p>")
+
+
+def test_fine_note():
+    from rag import fine_note
+    assert "gấp 02 lần" in fine_note("283-2026", 43) and "riêng" not in fine_note("283-2026", 43)
+    assert "riêng khoản 3" in fine_note("283-2026", 42)
+    assert fine_note("283-2026", 9).startswith("mức phạt tiền ở Điều này là mức cho tổ chức")
+    assert fine_note("283-2026", 58) == "" and fine_note("139264", 23) == ""  # thẩm quyền, văn bản khác: không gắn

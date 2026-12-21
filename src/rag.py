@@ -1,0 +1,147 @@
+"""Naive RAG (V4/V5) trên corpus luật lao động.
+
+  câu hỏi -> [viết lại nếu gần như không dấu] -> hybrid RRF (BM25 bigram + Vietnamese_Embedding)
+          -> [rerank top-20] -> top-k chunk -> LLM trả lời có trích dẫn [doc_id:dieu] / [doc_id:dieu:khoan]
+          -> kiểm tra trích dẫn bằng code (không cần LLM).
+
+Chạy thử: python src/rag.py "Thử việc tối đa bao nhiêu ngày?"
+"""
+import functools
+import json
+import re
+import sys
+import time
+
+import numpy as np
+
+import llm
+import retrieval as R
+
+REFUSAL = "Không tìm thấy căn cứ"
+CITE = re.compile(r"\[(\d[\d-]*:[^\]]*)\]")  # mọi thứ trông như trích dẫn: [số:...]; mã ngoài dataset dạng 283-2026
+CITE_OK = re.compile(r"(\d[\d-]*):(\d+)(?::(\d+)(?:[–-](\d+))?(?::([a-zđ])(?::?[a-zđ]?\d)?)?)?")  # doc:điều[:khoản[–khoản][:điểm]]
+
+SYSTEM = f"""Bạn là trợ lý tra cứu pháp luật lao động Việt Nam. Chỉ trả lời dựa trên các trích đoạn văn bản được cung cấp.
+Quy tắc:
+- Mỗi ý phải kèm trích dẫn đúng định dạng [mã_văn_bản:điều] hoặc [mã_văn_bản:điều:khoản] hoặc [mã_văn_bản:điều:khoản:điểm], lấy từ nhãn của trích đoạn. Ví dụ: [139264:25], [139264:35:2], [152668:8:3:c]. Thông tin lấy từ câu hỏi thì không cần trích dẫn.
+- Trích đoạn có ghi "HẾT HIỆU LỰC" chỉ dùng cho hành vi/sự việc xảy ra trước ngày đó; nếu có văn bản còn hiệu lực về cùng vấn đề thì trả lời theo văn bản còn hiệu lực.
+- Nhãn trích đoạn ghi mức phạt là "mức cho cá nhân" thì khi người vi phạm là công ty, doanh nghiệp, tổ chức phải nêu mức cho tổ chức (gấp 02 lần) và nói rõ cách tính.
+- Không dùng kiến thức ngoài trích đoạn. Không bịa số liệu, điều, khoản.
+- Nếu trích đoạn không đủ để trả lời, chỉ trả lời: "{REFUSAL} trong các văn bản được cung cấp."
+- Câu hỏi có phép tính thì trình bày từng bước tính.
+- Trả lời ngắn gọn bằng tiếng Việt, rõ ràng cho người không học luật. Không dùng LaTeX; viết phép tính bằng chữ số thường (ví dụ 4,5 x 6.000.000 = 27.000.000 đồng)."""
+
+REWRITE = """Viết lại câu hỏi pháp luật lao động sau thành tiếng Việt có dấu đầy đủ, bung các từ viết tắt (ví dụ NLĐ -> người lao động, cty -> công ty, ko -> không).
+Giữ nguyên ý, không thêm thông tin. Chỉ trả về câu hỏi đã viết lại.
+Câu hỏi: {q}"""
+
+
+@functools.cache
+def _index():
+    """Nạp 1 lần: chunk, BM25 bigram, embedding chunk (dùng chung cache với eval_retrieval)."""
+    import pickle
+    chunks = [json.loads(x) for x in (R.CACHE.parent / "chunks.jsonl").open(encoding="utf-8")]
+    tok_path = R.CACHE / "tok_dev_bigram.pkl"
+    docs = pickle.loads(tok_path.read_bytes()) if tok_path.exists() else []
+    if len(docs) != len(chunks):  # cache cũ hơn corpus -> tách lại, nếu không chunk mới không bao giờ được BM25 tìm
+        docs = [R.syllable_bigrams(c["text"]) for c in chunks]
+        tok_path.write_bytes(pickle.dumps(docs))
+    emb = R.encode("vn-emb", [c["text"] for c in chunks], cache_name="emb_dev_vn-emb").astype(np.float32)
+    return chunks, R.BM25(docs), emb
+
+
+def needs_rewrite(q: str) -> bool:
+    """Câu gõ không dấu: < 30% âm tiết có ký tự ngoài ASCII (câu có dấu bình thường ~60–80%)."""
+    words = re.findall(r"\w+", q)
+    return bool(words) and sum(not w.isascii() for w in words) / len(words) < 0.3
+
+
+def search(query: str, k: int = 5, rerank_n: int = 20, depth: int = 100) -> list[dict]:
+    chunks, bm25, emb = _index()
+    qv = R.encode("vn-emb", [query], device="cpu")[0].astype(np.float32)  # GPU để dành cho reranker
+    s = R.rrf([R.top_k(bm25.scores(R.syllable_bigrams(query)), depth), R.top_k(emb @ qv, depth)], len(chunks))
+    idx = R.top_k(s, max(k, rerank_n))
+    if rerank_n:
+        ce = R.rerank(query, [chunks[i]["text"] for i in idx])
+        order = np.argsort(-ce)
+        idx, scores = idx[order], ce[order]
+    else:
+        scores = s[idx]
+    return [{**chunks[i], "score": float(sc)} for i, sc in zip(idx[:k], scores[:k])]
+
+
+@functools.cache
+def _expired() -> dict:
+    """doc_id -> ngày hết hiệu lực, chỉ văn bản hết hiệu lực toàn bộ (hết một phần thì quá nhiều, không gắn)."""
+    meta = json.loads((R.CACHE.parent / "metadata.json").read_text(encoding="utf-8"))
+    return {i: m["ngay_het_hieu_luc"] for i, m in meta.items() if m["tinh_trang_hieu_luc"] == "Hết hiệu lực toàn bộ"}
+
+
+# Khoản 1 Điều 7 NĐ 283/2026: mức phạt tiền ở Chương II–IV (Điều 8–53) là mức cho cá nhân, tổ chức gấp 02 lần;
+# trừ các khoản dưới đây là mức cho tổ chức (None = cả Điều). Chép tay từ Điều 7; LLM hay bỏ sót quy tắc
+# này vì nó nằm ở Điều khác với khung phạt (t11, h09, d11 trong reports/week6.md).
+ORG_LEVEL = {8: None, 9: None, 10: {3}, 19: {3, 4, 5, 6}, 36: {2, 4}, 37: {1}, 38: {1, 5, 6, 7, 8}, 42: {3},
+             48: {6, 11}, 49: None, 50: set(range(1, 9)), 52: set(range(1, 7)), 53: {4}}
+
+
+def fine_note(doc_id: str, dieu: int) -> str:
+    if doc_id != "283-2026" or not 8 <= dieu <= 53:
+        return ""
+    org = ORG_LEVEL.get(dieu, set())
+    if org is None:
+        return "mức phạt tiền ở Điều này là mức cho tổ chức; cá nhân bằng 1/2 (Điều 7)"
+    rule = "mức phạt tiền ở Điều này là mức cho cá nhân; tổ chức (công ty, doanh nghiệp) bị phạt gấp 02 lần (Điều 7)"
+    return rule + (f"; riêng khoản {', '.join(map(str, sorted(org)))} là mức cho tổ chức" if org else "")
+
+
+def label(c: dict) -> str:
+    end = _expired().get(c["doc_id"])
+    notes = [f"HẾT HIỆU LỰC từ {end}"] * bool(end) + [fine_note(c["doc_id"], c["dieu"])] * bool(fine_note(c["doc_id"], c["dieu"]))
+    return f"[{c['doc_id']}:{c['dieu']}] {c['so_ky_hieu']}" + "".join(f" ({n})" for n in notes)
+
+
+def check_citations(text: str, chunks: list[dict]) -> dict:
+    """Trích dẫn hợp lệ = Điều nằm trong các chunk đưa cho LLM, và khoản (nếu ghi) có trong Điều đó."""
+    khoan = {}
+    for c in chunks:
+        khoan.setdefault((c["doc_id"], c["dieu"]), set()).update(c["khoan"])
+    valid, invalid = [], []
+    # ponytail: chỉ kiểm tới khoản; điểm chỉ kiểm cú pháp (chunk không lưu danh sách điểm).
+    # LLM hay gộp nhiều mã trong 1 cặp ngoặc, ghi khoảng khoản "1–2", điểm con "d1": vẫn là trích dẫn thật.
+    for group in CITE.findall(text):
+        for cite in (x.strip() for x in re.split(r"[,;]", group) if x.strip()):
+            m = CITE_OK.fullmatch(cite)
+            ok = bool(m) and (m[1], int(m[2])) in khoan and all(
+                int(k) in khoan[(m[1], int(m[2]))] for k in (m[3], m[4]) if k)
+            (valid if ok else invalid).append(cite)
+    return {"valid": valid, "invalid": invalid, "refused": REFUSAL.lower() in text.lower()}
+
+
+def rewrite_query(question: str) -> dict | None:
+    """Câu gõ không dấu -> LLM viết lại có dấu (kết quả llm.chat); câu bình thường -> None."""
+    return llm.chat([{"role": "user", "content": REWRITE.format(q=question)}]) if needs_rewrite(question) else None
+
+
+def answer(question: str, k: int = 5, rerank_n: int = 20, rewrite: bool = True) -> dict:
+    t, usage = {}, []
+    t0 = time.perf_counter()
+    query = question
+    if rewrite and (r := rewrite_query(question)):
+        query, t["rewrite"] = r["text"], r["seconds"]
+        usage.append(r["usage"])
+    t1 = time.perf_counter()
+    hits = search(query, k=k, rerank_n=rerank_n)
+    t["retrieval"] = time.perf_counter() - t1
+    context = "\n\n".join(f"{label(c)}\n{c['text']}" for c in hits)
+    r = llm.chat([{"role": "system", "content": SYSTEM},
+                  {"role": "user", "content": f"Trích đoạn:\n\n{context}\n\nCâu hỏi: {question}"}])
+    t["llm"], t["total"] = r["seconds"], time.perf_counter() - t0
+    usage.append(r["usage"])
+    return {"question": question, "query": query, "answer": r["text"], "chunks": [c["chunk_id"] for c in hits],
+            "citations": check_citations(r["text"], hits), "seconds": t,
+            "tokens": sum(u.get("total_tokens", 0) for u in usage), "llm_calls": len(usage)}
+
+
+if __name__ == "__main__":
+    out = answer(" ".join(sys.argv[1:]) or "Thử việc tối đa bao nhiêu ngày?")
+    print(json.dumps(out, ensure_ascii=False, indent=1))

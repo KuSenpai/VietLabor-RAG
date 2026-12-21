@@ -1,0 +1,226 @@
+# Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
+
+**Demo (trang tĩnh, output thật đã chạy sẵn):** https://huggingface.co/spaces/quocngo/tro-ly-luat-lao-dong
+Video demo: xem trên trang Space (đang cập nhật).
+
+Agentic RAG trả lời câu hỏi về Bộ luật Lao động, BHXH, bảo hiểm thất nghiệp và xử phạt. Mỗi ý trong câu trả lời phải dẫn tới Điều/khoản cụ thể, và trích dẫn được kiểm tra bằng code. Toàn bộ chạy với chi phí 0 đồng: model mã nguồn mở chạy local và API gói miễn phí.
+
+Câu hỏi nên thử: *"Công ty bắt tôi đặt cọc 5 triệu mới cho vào làm, có đúng luật không?"*, *"Công ty tôi ở vùng I, lương đóng BHTN bình quân 50 triệu, mỗi tháng tôi được trợ cấp thất nghiệp bao nhiêu?"*, *"nghi phep nam duoc may ngay neu lam o cty 11 nam"*.
+
+> Thông tin tham khảo, không thay thế tư vấn pháp lý.
+
+## Vấn đề
+
+Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn văn bản đã hết hiệu lực, bịa số Điều, và tự nhân sai con số (lương, trợ cấp). Người hỏi lại thường dùng từ đời thường ("bị đuổi việc", "đặt cọc") chứ không dùng thuật ngữ luật ("đơn phương chấm dứt hợp đồng", "biện pháp bảo đảm"). Dự án này đo từng loại lỗi đó và thêm đúng một cơ chế để sửa mỗi loại.
+
+## Kết quả chính
+
+**Retrieval trên Zalo AI Legal Text Retrieval** (788 câu, 61.425 Điều; 95% bootstrap CI):
+
+| Biến thể | Cấu hình | Hit@1 | Hit@10 | MRR@10 |
+|---|---|---|---|---|
+| V0 | BM25, âm tiết | 0,443 | 0,826 | 0,577 |
+| | BM25, cặp âm tiết (bigram) | 0,543 | 0,883 | 0,666 (0,639–0,694) |
+| V2 | Vector `bge-m3` gốc | 0,539 | 0,892 | 0,657 |
+| V3 | Vector `Vietnamese_Embedding` | 0,718 | 0,939 | 0,803 (0,780–0,826) |
+| V4 | Hybrid BM25 + vector (RRF) | 0,689 | **0,958** | 0,786 |
+| V5 | Hybrid + rerank top-20 | **0,769** | 0,954 | **0,841** (0,818–0,861) |
+
+- Rerank là bước có giá trị nhất: so với vector đơn thuần, V5 thắng 123 câu, thua 67.
+- `Vietnamese_Embedding` có thể đã thấy dữ liệu Zalo khi huấn luyện [cần kiểm tra], nên coi 0,803 là cận trên.
+
+**End-to-end trên test (44 câu) và holdout (19 câu soạn sau khi chốt agent):**
+
+| Cấu hình | Hit | Từ chối nhầm | Từ chối đúng | Đáp số đúng | token/câu | LLM call/câu |
+|---|---|---|---|---|---|---|
+| V4: RAG một lượt, hybrid | 0,87 / – | 3/39 | 5/5 | 7/11 | 2.262 | 1,07 |
+| V5: RAG một lượt, + rerank | 0,90 / 0,80 | 3/39 · 4/15 | 5/5 · 4/4 | 8/11 · 7/9 | 2.131 | 1,07 |
+| V6: agent + chặn theo ngưỡng điểm | 0,87 / 0,73 | 5/39 · 4/15 | 5/5 · 4/4 | 8/11 · 8/9 | 3.135 | 1,11 |
+| V6b: agent, bắt tìm lại trước khi từ chối | 1,00 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 9/11 · 9/9 | 4.945 | 1,64 |
+| **V6c: V6b + nhãn mức phạt tổ chức (Điều 7)** | 0,97 / 1,00 | **0/39 · 0/15** | 5/5 · 4/4 | **10/11 · 9/9** | 5.006 | 1,64 |
+| V6b-nr: V6b không rerank (cho máy chỉ có CPU) | 0,92 / 1,00 | 0/39 · 0/15 | 5/5 · 3/4 | 9/11 · 9/9 | 5.813 | 1,77 |
+
+Số liệu dạng "test · holdout"; Hit ghi "test / holdout".
+
+- **Agent so với RAG một lượt (V6c − V5):**
+  - Từ chối nhầm: −0,27 trên holdout, CI [−0,47; −0,07]; −0,08 trên test, CI [−0,18; 0,00].
+  - Gộp hai bộ: từ chối nhầm giảm từ 7/54 xuống 0/54, đáp số đúng tăng từ 15/20 lên 19/20, từ chối đúng vẫn 9/9.
+  - Đổi lại: khoảng 2,4 lần token và 1,6 lượt gọi LLM mỗi câu.
+- **Chặn theo ngưỡng điểm rerank (V6) làm kết quả tệ hơn:** ngưỡng chọn trên dev chặn nhầm 5 câu có đáp án trên test. Câu dùng từ đời thường có điểm thấp ngang câu ngoài phạm vi.
+- **Bỏ rerank** để chạy trên CPU làm 3 câu test tìm ra Điều liền kề thay vì Điều đúng, nhưng số câu từ chối nhầm và đáp số đúng không đổi.
+- **Latency:** V6b p50/p95 là 4,1 / 14,4 s (GPU RTX 3050 4 GB). Lần chạy V6c chậm hơn (13,9 / 27,6 s) vì GPU đang bị ứng dụng khác dùng 98%, không phải do code: V6c chỉ thêm một đoạn chữ vào nhãn.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    Q[Câu hỏi] --> RW{Không dấu / có lịch sử?}
+    RW -- có --> L0[LLM viết lại câu hỏi]
+    RW -- không --> S
+    L0 --> S[search_law: BM25 bigram + vector, RRF, rerank top-20]
+    S --> A{Agent loop, tối đa 6 bước}
+    A -- tool call --> T[search_law · get_article · check_validity · calculate]
+    T --> A
+    A -- muốn từ chối, mới tìm 1 lần --> N[Nhắc tìm lại bằng từ khác]
+    N --> A
+    A -- trả lời --> C{Kiểm tra trích dẫn bằng code}
+    C -- sai --> R[Bắt sửa 1 lần, còn sai thì xoá]
+    C -- đúng --> OUT[Câu trả lời + trích dẫn + trace]
+    R --> OUT
+```
+
+- **Agent tự viết** (`src/agent.py`, khoảng 320 dòng, không dùng framework): vòng lặp tool-calling qua API OpenAI-compatible, nên đổi Gemini ↔ Groq chỉ là đổi URL.
+- **4 tool**, mỗi tool sinh ra để sửa một loại lỗi đã đo được:
+  - `search_law`: tìm lại bằng thuật ngữ luật khi lần đầu không ra.
+  - `get_article`: đọc cả Điều khi đoạn đã tìm chỉ có một phần.
+  - `check_validity`: trạng thái hiệu lực và văn bản thay thế.
+  - `calculate`: phép tính bằng AST, không `eval`, không để LLM tự nhân.
+- **Gemini hết lượt** (429/503, hoặc hết quota ngày) thì chuyển sang Groq.
+- **Memory hội thoại:** giữ 3 lượt gần nhất, các lượt cũ hơn được tóm tắt. Câu hỏi tiếp theo được viết lại thành câu độc lập trước khi tìm.
+- **Trace:** mỗi bước (tool, LLM, guard) ghi ra JSONL kèm thời gian và token.
+
+## Agent làm gì: ba trace mẫu
+
+Trích từ `eval/results/rag_test_V6b.jsonl`; output đã rút gọn. App Gradio hiện bảng này ở panel bên phải mỗi câu trả lời.
+
+**t36: cần số liệu ở văn bản khác, rồi tính.** 4 lượt gọi LLM, 16.316 token, 15,0 giây.
+
+| # | Loại | Tên | Input | Output (rút gọn) |
+|---|---|---|---|---|
+| 0 | tool | search_law | câu hỏi gốc | `179273:39` (Luật Việc làm, mức hưởng trợ cấp thất nghiệp), … |
+| 1 | llm | gemini | | gọi `search_law("mức lương tối thiểu vùng I theo Chính phủ công bố")` |
+| 2 | tool | search_law | | `183939:3` NĐ 293/2025, Điều 3 Mức lương tối thiểu |
+| 3–4 | llm → tool | calculate | `5 * 5310000` | 26.550.000 |
+| 5–6 | llm → tool | calculate | `0.6 * 50000000` | 30.000.000 |
+| 7 | llm | gemini | | Kết luận: 30 triệu vượt trần nên chỉ được **26.550.000 đồng/tháng** [179273:39:1, 183939:3:1] |
+
+**t27: câu hai ý, tách thành hai truy vấn con.** 2 lượt gọi LLM, 8.950 token.
+
+| # | Loại | Tên | Input | Output (rút gọn) |
+|---|---|---|---|---|
+| 0 | tool | search_law | câu hỏi gốc | `139264:46`, `139264:48`, … (trợ cấp thôi việc, chưa trúng) |
+| 1 | llm | gemini | | gọi song song 2 truy vấn |
+| 2 | tool | search_law | "trợ cấp mất việc làm điều 47 …" | `139264:47`, điểm 8,6 |
+| 3 | tool | search_law | "phương án sử dụng lao động điều 44 …" | `139264:44`, điểm 8,7 |
+| 4 | llm | gemini | | Nghĩa vụ trước khi cho nghỉ (Điều 42, 44) và trợ cấp mất việc làm (Điều 47) |
+
+**t40: ngoài phạm vi (thuế TNCN), từ chối sau khi đã tìm lại.** 3 lượt gọi LLM, 8.455 token.
+
+| # | Loại | Tên | Input | Output (rút gọn) |
+|---|---|---|---|---|
+| 0 | tool | search_law | câu hỏi gốc | điểm top-1 -9,68 |
+| 1 | llm | gemini | | "Không tìm thấy căn cứ…" |
+| 2 | guard | nudge_research | | yêu cầu tìm lại bằng thuật ngữ pháp lý |
+| 3–4 | llm → tool | search_law | "thu nhập chịu thuế thu nhập cá nhân tiền ăn giữa ca…" | chỉ ra các chunk đã có, điểm -7,1 |
+| 5 | llm | gemini | | "Không tìm thấy căn cứ trong các văn bản được cung cấp." |
+
+## Xử lý tiếng Việt
+
+- **Chuẩn hoá Unicode NFC** và vị trí dấu (`hoà`/`hòa`) trước khi tách token.
+- **BM25 theo cặp âm tiết (bigram)** tốt hơn tách từ: trên Zalo Legal MRR@10 0,666 so với 0,593 (pyvi, underthesea), lại không cần thư viện NLP. Vector (`Vietnamese_Embedding`) không cần tách từ.
+- **Câu không dấu:** mọi retriever đều hỏng (2/2 câu không dấu ở dev không vào top 10). Từ điển viết tắt không cải thiện gì đo được. Cách sửa là dùng LLM thêm dấu khi dưới 30% âm tiết có dấu.
+- **Chunk theo cấu trúc văn bản luật** (Chương → Điều → khoản → điểm), giữ dòng mở đầu khoản khi tách theo điểm. Nhờ vậy trích dẫn được tới `[139264:35:2:b]`.
+
+## Đánh giá
+
+| Bộ câu | Số câu | Dùng để |
+|---|---|---|
+| Zalo AI Legal Text Retrieval (test) | 788 câu, 61.425 Điều | So retriever (Hit@k, MRR@10, bootstrap CI) |
+| `eval/dev_set.jsonl` | 20 | Chọn cấu hình, soi lỗi |
+| `eval/testset.jsonl` | 44 | Kết quả chính: 6 loại câu (single-hop, tình huống, multi-hop, tính toán, không dấu, ngoài phạm vi) |
+| `eval/holdout.jsonl` | 19 | Soạn **sau khi** chốt V6b, chạy 1 lần để kiểm tra có khớp quá với test không |
+| `eval/fines.jsonl` | 4 | Câu mới về mức phạt công ty, soạn sau khi phát hiện lỗi Điều 7 |
+
+- **Metric chính:** Hit (Điều đúng có trong các đoạn agent đã đọc), trích dẫn trúng gold, từ chối nhầm, từ chối đúng, đáp số đúng, p50/p95 latency, token và số lượt gọi LLM mỗi câu. So sánh theo cặp với **95% bootstrap CI**.
+- **Faithfulness bằng LLM-judge không được dùng làm kết quả chính.** Judge (Groq `gpt-oss-120b`) kết luận 5 câu "không có căn cứ" trên test, cả 5 đều là chấm sai. Đối chiếu tay 20 câu thì mọi câu đều có căn cứ, nên mẫu không có câu sai nào và kappa không xác định.
+- **Hạn chế của bộ câu:** câu hỏi và đáp án chuẩn do người phát triển soạn (có Claude hỗ trợ), mỗi đáp án đã đối chiếu nguyên văn Điều luật. Chưa có câu hỏi của người dùng thật.
+
+Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval_rag.py --dataset test --configs V5,V6c`.
+
+## Phân tích lỗi
+
+Đọc tay từng câu trả lời của V6b trên 83 câu (dev, test, holdout), đối chiếu với nguyên văn Điều luật. Có **8 câu sai hoặc thiếu**; kế hoạch dự kiến phân tích 15 câu, nhưng không có đủ 15 câu sai.
+
+| Loại lỗi | Câu | Số câu | Đã sửa? |
+|---|---|---|---|
+| Bỏ quy tắc nằm ở Điều khác: mức phạt trong nghị định là mức cho cá nhân, tổ chức gấp đôi (Điều 7 NĐ 283) | t11, h09, d11 | 3 | ✅ V6c gắn nhãn tự động: t11, h09 đúng; d11 đúng một phần |
+| Trả lời thiếu ý | t15 (bỏ phần làm ban đêm), t09 (thiếu mức 100 triệu cho lĩnh vực đưa người lao động đi nước ngoài), d05 (thiếu giới hạn 40 giờ/tháng) | 3 | Chưa |
+| Đọc sai cấu trúc câu luật | t43: gán "không quá 40 giờ/tháng" vào trường hợp làm việc theo tuần | 1 | Chưa |
+| Văn bản trong corpus đã lỗi thời | t04: "Chủ tịch UBND cấp huyện", cấp đã bãi bỏ từ 01/07/2025 | 1 | Chưa (cần văn bản hợp nhất) |
+
+**Ví dụ 1: t11, "Doanh nghiệp chậm trả lương cho từ 301 người thì bị phạt bao nhiêu?"**
+- V6b trả lời 40–50 triệu đồng. Con số đúng theo khung phạt, nhưng khoản 1 Điều 7 quy định đây là mức cho cá nhân, doanh nghiệp bị phạt 80–100 triệu.
+- Retrieval không sai: quy tắc nằm ở một Điều khác mà agent không có lý do để tìm.
+- Cách sửa (V6c): nhãn của mỗi đoạn Điều 8–53 NĐ 283 ghi rõ "mức cho cá nhân; tổ chức gấp 02 lần" hoặc "mức cho tổ chức", theo đúng danh sách ngoại lệ trong Điều 7.
+- Kiểm tra trên 4 câu mới (`eval/fines.jsonl`): đúng 4/4, kể cả câu bẫy rơi vào khoản ngoại lệ (đã là mức cho tổ chức, không được nhân đôi).
+
+**Ví dụ 2: t43, "lam them gio toi da bao nhieu gio 1 thang"**
+- Đáp số 40 giờ đúng, nên metric chấm là đúng, nhưng lời giải thích gán giới hạn vào sai vế câu.
+- Điểm b khoản 2 Điều 107 có ba vế nối bằng dấu chấm phẩy; model đọc vế thứ ba như một phần của vế thứ hai.
+- Metric tự động không bắt được lỗi này. Đây là lý do vẫn cần đọc tay.
+
+**Không phải lỗi của câu trả lời nhưng ảnh hưởng tới số đo:**
+- **Đáp án chuẩn sai:** d11 thiếu quy tắc gấp đôi. Đã sửa, bản cũ giữ trong `superseded` kèm lý do.
+- **Metric chấm sai:**
+  - t31 trả lời đúng nhưng không ghi con số 12.
+  - h18 (V6b-nr) từ chối bằng câu chữ khác mẫu nên không được tính là từ chối.
+- **Kết quả dao động giữa các lần chạy:** t42 sai ở lần chạy V6c (chỉ nêu quy tắc, không tính ra 14 ngày), nhưng 2 lần chạy lại đều đúng. Chênh lệch ±1 câu giữa hai cấu hình là nhiễu.
+- **Lỗi trong tool, phát hiện khi phân tích:** `get_article` từng bỏ mọi dòng trùng trong một Điều, nên mất dòng lặp hợp lệ như "a) Phạt cảnh cáo;" ở từng khoản. Đã sửa và thêm test.
+
+## Quyết định kỹ thuật
+
+| Hạng mục | Chọn | Không chọn | Vì sao |
+|---|---|---|---|
+| LLM sinh câu trả lời | Gemini `gemini-3.5-flash-lite` (dự phòng Groq `qwen/qwen3.8-27b`) | Model có bước suy nghĩ | Nhanh (~1 s), miễn phí; model suy nghĩ mất 47 s mỗi câu |
+| Embedding | `AITeamVN/Vietnamese_Embedding` | bge-m3 gốc, Gemini embedding | MRR@10 0,803 so với 0,657 trên Zalo; chạy local |
+| Vector DB | Nhân ma trận numpy (tìm chính xác) | Qdrant, FAISS | 1.340 chunk: tìm chính xác mất vài ms, không cần ANN |
+| Kết hợp BM25 + vector | RRF (k = 60) | Cộng điểm có trọng số | Hai loại điểm khác thang đo; RRF không cần tinh chỉnh trọng số trên bộ test nhỏ |
+| Agent | Tự viết | LangGraph, LlamaIndex | Kiểm soát từng bước (retry, giới hạn bước, trace, đếm token); khoảng 320 dòng |
+| Từ chối | Bắt tìm lại 1 lần rồi mới được từ chối | Ngưỡng điểm rerank | Ngưỡng chọn trên dev chặn nhầm 5 câu có đáp án trên test; không ngưỡng nào tách được câu dùng từ đời thường khỏi câu ngoài phạm vi |
+| Demo | Trang tĩnh trên HF Spaces + video | Gradio Space | Gradio Space trên CPU Basic cần gói PRO (HF trả 402, 21/12/2026) |
+
+## Hạn chế và hướng phát triển
+
+- **Corpus chỉ có 9 văn bản**, chưa có văn bản hợp nhất. Ví dụ, Bộ luật Lao động còn nhắc "UBND cấp huyện", cấp đã bãi bỏ từ 01/07/2025, nên câu trả lời t04 đúng theo văn bản nhưng lỗi thời trên thực tế.
+- **Quota miễn phí:** Gemini cho 500 request/ngày (khoảng 270 câu). Groq dự phòng từ chối request dài hơn 7.000 token/phút.
+- **Rerank trên CPU** mất khoảng 37 s mỗi lượt tìm (2 luồng). Không có GPU thì app tự tắt rerank: Hit trên test giảm từ 1,00 xuống 0,92, số câu từ chối nhầm không đổi.
+- **Hướng tiếp theo:** thêm văn bản hợp nhất và Luật An toàn, vệ sinh lao động; thu thập câu hỏi thật; thử model local (Ollama) để bỏ phụ thuộc quota.
+
+## Chạy local
+
+Yêu cầu: Python 3.11; GPU là tuỳ chọn (không có GPU thì rerank tự tắt).
+
+```powershell
+python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
+```
+
+```powershell
+copy .env.example .env    # rồi điền GEMINI_API_KEY, GROQ_API_KEY
+```
+
+```powershell
+.venv\Scripts\python src\ingest.py          # tải văn bản, parse, chunk (~1 phút)
+```
+
+```powershell
+.venv\Scripts\python src\eval_rag.py --dataset test --configs V6c
+```
+
+```powershell
+.venv\Scripts\python app.py                 # http://127.0.0.1:7860
+```
+
+Test: `.venv\Scripts\python -m pytest tests` (27 test, chạy dưới 2 giây, không gọi API). Lần đầu chạy, embedding corpus được tính và lưu vào `data/cache/`.
+
+## Dữ liệu và license
+
+- **Văn bản luật:** dataset `th1nhng0/vietnamese-legal-documents` trên Hugging Face (ghim theo commit). Riêng NĐ 283/2026/NĐ-CP chưa có trong dataset, nên lấy từ bản PDF có lớp chữ trên cổng thông tin UBND tỉnh Quảng Nam, kiểm tra sha256 và đối chiếu tay hai trang (16, 99) với bản scan chính thức. Văn bản quy phạm pháp luật không thuộc đối tượng bảo hộ quyền tác giả [cần kiểm tra số điều luật SHTT sau sửa đổi].
+- **Zalo AI Legal Text Retrieval 2021:** chỉ dùng để đánh giá, không phân phối lại. License gốc [cần kiểm tra].
+- **Model:**
+  - `AITeamVN/Vietnamese_Embedding`: license ghi không thống nhất (model card ghi Apache 2.0, trang repo ghi CC-BY-NC-4.0), nên coi là chỉ dùng phi thương mại.
+  - `AITeamVN/Vietnamese_Reranker`: Apache 2.0.
+- **Báo cáo từng tuần:** `reports/week1.md` … `reports/week6.md`.
+
+## Disclaimer
+
+Đây là dự án học tập. Câu trả lời có thể sai hoặc lỗi thời; hãy kiểm tra văn bản gốc hoặc hỏi luật sư trước khi quyết định.

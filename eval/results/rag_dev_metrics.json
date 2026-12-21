@@ -1,0 +1,521 @@
+{
+ "V4": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 0.9444444444444444,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.9490196078431372,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.05555555555555555,
+  "number_correct": 0.5,
+  "n_number": 2,
+  "p50_s": 1.636383900004148,
+  "p95_s": 8.25500299500311,
+  "tokens": 2247.2,
+  "llm_calls": 1.1
+ },
+ "V5": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8657407407407407,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 0.6666666666666666,
+  "n_number": 3,
+  "p50_s": 2.5007655500048713,
+  "p95_s": 4.646102269996128,
+  "tokens": 2161.9,
+  "llm_calls": 1.1,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.9523809523809524,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 0.0,
+    "cprec": 0.875,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.8888888888888888,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.5,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.875,
+    "refuse_ok": NaN
+   }
+  }
+ },
+ "V6": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.914814814814815,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 1.0,
+  "n_number": 2,
+  "p50_s": 2.65577415000007,
+  "p95_s": 6.17795179499881,
+  "tokens": 3340.85,
+  "llm_calls": 1.25,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.880952380952381,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.9333333333333332,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.75,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   }
+  }
+ },
+ "V6_vs_V5": {
+  "hit": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "false_refuse": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "num_ok": {
+   "n": 2,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    2,
+    0
+   ]
+  },
+  "cprec": {
+   "n": 18,
+   "diff": 0.049074074074074076,
+   "ci": [
+    -0.04814814814814814,
+    0.1527777777777778
+   ],
+   "win/tie/loss": [
+    4,
+    13,
+    1
+   ]
+  },
+  "refuse_ok": {
+   "n": 2,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    2,
+    0
+   ]
+  }
+ },
+ "V6b": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8888888888888888,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 0.6666666666666666,
+  "n_number": 3,
+  "p50_s": 2.969393100000161,
+  "p95_s": 7.1852333799976,
+  "tokens": 4419.35,
+  "llm_calls": 1.5,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.8571428571428571,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 0.0,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.8888888888888888,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.6666666666666666,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   }
+  }
+ },
+ "V6b_vs_V5": {
+  "hit": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "false_refuse": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "num_ok": {
+   "n": 3,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    3,
+    0
+   ]
+  },
+  "cprec": {
+   "n": 18,
+   "diff": 0.023148148148148143,
+   "ci": [
+    -0.07881944444444446,
+    0.12037037037037036
+   ],
+   "win/tie/loss": [
+    3,
+    14,
+    1
+   ]
+  },
+  "refuse_ok": {
+   "n": 2,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    2,
+    0
+   ]
+  }
+ },
+ "V6c": {
+  "n": 20,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8062830687830689,
+  "refusal_acc": 1.0,
+  "false_refusal": 0.0,
+  "number_correct": 0.6666666666666666,
+  "n_number": 3,
+  "p50_s": 26.01919380000254,
+  "p95_s": 85.92914082000026,
+  "tokens": 5280.35,
+  "llm_calls": 1.55,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.8095238095238094,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 0.0,
+    "cprec": 0.7416666666666667,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.8250000000000001,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.7023809523809523,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   }
+  }
+ },
+ "V6c_vs_V5": {
+  "hit": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "false_refuse": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "num_ok": {
+   "n": 3,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    3,
+    0
+   ]
+  },
+  "cprec": {
+   "n": 18,
+   "diff": -0.059457671957671966,
+   "ci": [
+    -0.1685300925925926,
+    0.05701223544973544
+   ],
+   "win/tie/loss": [
+    2,
+    9,
+    7
+   ]
+  },
+  "refuse_ok": {
+   "n": 2,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    2,
+    0
+   ]
+  }
+ },
+ "V6c_vs_V6b": {
+  "hit": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "false_refuse": {
+   "n": 18,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    18,
+    0
+   ]
+  },
+  "num_ok": {
+   "n": 3,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    3,
+    0
+   ]
+  },
+  "cprec": {
+   "n": 18,
+   "diff": -0.08260582010582011,
+   "ci": [
+    -0.16224206349206352,
+    -0.011742724867725029
+   ],
+   "win/tie/loss": [
+    1,
+    10,
+    7
+   ]
+  },
+  "refuse_ok": {
+   "n": 2,
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "win/tie/loss": [
+    0,
+    2,
+    0
+   ]
+  }
+ }
+}

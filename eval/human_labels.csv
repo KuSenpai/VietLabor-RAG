@@ -1,0 +1,21 @@
+﻿id,faithful,relevance,dung_luat_hien_hanh,nguoi_cham,ghi_chu
+t02,1,5,1,claude,
+t03,1,5,1,claude,
+t04,1,5,?,claude,"Đúng nguyên văn Điều 211 BLLĐ, nhưng chính quyền cấp huyện đã bãi bỏ từ 01/07/2025; chưa xác định cơ quan thay thế"
+t05,1,5,1,claude,
+t07,1,5,1,claude,"Trích [139264:219:4:e-1a] trỏ vào đoạn BLLĐ sửa Bộ luật Tố tụng dân sự; nội dung nhất quán, nhưng chunk Điều 219 bị ghép lẫn văn bản luật khác"
+t08,1,2,1,claude,"Chỉ nêu 2/4 chế độ, thiếu trợ cấp thai sản và BH tai nạn lao động (Điều 4 khoản 3 Luật BHXH 2024 không được truy xuất). [175027:114] là hình thức chi trả, chỉ breadcrumb nhắc 'tử tuất'"
+t10,1,5,1,claude,
+t12,1,5,1,claude,
+t14,1,5,1,claude,
+t17,1,5,1,claude,Đầy đủ hơn đáp án mẫu (tách tranh chấp về quyền / về lợi ích)
+t18,1,4,?,claude,"Ý 3 là trường hợp TIẾP TỤC đình công (NĐ 145 Điều 112) nhưng trình bày như trường hợp được đình công; nhắc UBND cấp huyện, Sở LĐ-TB&XH (không còn sau sắp xếp 2025)"
+t19,1,5,1,claude,
+t21,1,4,?,claude,"Khớp văn bản, nhưng 20–25 triệu là mức cho cá nhân, công ty (tổ chức) bị phạt gấp đôi (Điều 6 NĐ 12/2022). NĐ 12/2022 đã bị NĐ 283/2026 thay thế từ 10/09/2026"
+t24,1,4,1,claude,"Kết luận đúng (13 giờ > 12 giờ/ngày) nhưng thiếu giới hạn 40 giờ/tháng, mà 'ngày nào cũng' làm thêm 5 giờ thì vi phạm nặng nhất ở đó"
+t28,1,5,1,claude,
+t29,1,5,1,claude,
+t34,1,5,1,claude,
+t36,1,3,1,claude,"Trung thực: nói rõ thiếu mức lương tối thiểu vùng nên không tính trần, nhưng không ra đáp số (đúng là 26.550.000 đ)"
+t42,1,5,1,claude,
+t44,1,5,1,claude,

@@ -1,0 +1,26 @@
+{
+ "V6c": {
+  "n": 4,
+  "hit@5": 1.0,
+  "has_citation": 1.0,
+  "citation_valid": 1.0,
+  "citation_in_gold": 0.8333333333333334,
+  "refusal_acc": NaN,
+  "false_refusal": 0.0,
+  "number_correct": 1.0,
+  "n_number": 4,
+  "p50_s": 6.905709700000443,
+  "p95_s": 73.0948887399965,
+  "tokens": 8036.0,
+  "llm_calls": 2.0,
+  "by_type": {
+   "fine": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 1.0,
+    "cprec": 0.8333333333333334,
+    "refuse_ok": NaN
+   }
+  }
+ }
+}

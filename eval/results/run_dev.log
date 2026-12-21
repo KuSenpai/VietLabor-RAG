@@ -1,0 +1,56 @@
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights:   8%|▊         | 30/391 [00:00<00:01, 189.97it/s]Loading weights:  21%|██        | 83/391 [00:00<00:00, 349.80it/s]Loading weights:  31%|███       | 122/391 [00:00<00:00, 303.09it/s]Loading weights:  40%|███▉      | 155/391 [00:00<00:00, 300.60it/s]Loading weights:  49%|████▉     | 191/391 [00:00<00:00, 307.93it/s]Loading weights:  57%|█████▋    | 223/391 [00:00<00:00, 287.77it/s]Loading weights:  65%|██████▍   | 254/391 [00:00<00:00, 285.04it/s]Loading weights:  72%|███████▏  | 283/391 [00:01<00:00, 213.38it/s]Loading weights:  79%|███████▊  | 307/391 [00:01<00:00, 193.24it/s]Loading weights:  84%|████████▍ | 329/391 [00:01<00:00, 176.17it/s]Loading weights: 100%|██████████| 391/391 [00:01<00:00, 277.00it/s]
+  V4 d01 1.4s cite=1/1 refused=False
+  V4 d02 1.5s cite=1/1 refused=False
+  V4 d03 1.9s cite=3/3 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  V4 d04 6.6s cite=2/2 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  V4 d05 6.7s cite=1/1 refused=False
+  V4 d06 1.5s cite=3/3 refused=False
+  V4 d07 1.7s cite=2/2 refused=False
+  V4 d08 1.4s cite=1/1 refused=False
+  V4 d09 1.4s cite=1/1 refused=False
+  V4 d10 1.5s cite=2/2 refused=False
+  V4 d11 1.7s cite=3/3 refused=False
+  V4 d12 1.6s cite=7/7 refused=False
+  V4 d13 1.7s cite=4/4 refused=False
+  V4 d14 1.9s cite=5/5 refused=False
+  V4 d15 2.2s cite=5/5 refused=False
+  V4 d16 1.3s cite=0/0 refused=True
+  V4 d17 1.3s cite=0/0 refused=True
+  V4 d18 1.3s cite=0/0 refused=True
+  V4 d19 2.3s cite=1/1 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  [gemini] HTTP 429, thử lại sau 10s
+  [gemini] HTTP 429, thử lại sau 20s
+  V4 d20 38.7s cite=3/3 refused=False
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   2%|▏         | 8/393 [00:00<00:04, 78.58it/s]Loading weights:   4%|▍         | 16/393 [00:00<00:07, 48.14it/s]Loading weights:  12%|█▏        | 49/393 [00:00<00:02, 131.30it/s]Loading weights:  18%|█▊        | 69/393 [00:00<00:02, 143.53it/s]Loading weights:  24%|██▎       | 93/393 [00:00<00:01, 157.16it/s]Loading weights:  30%|██▉       | 117/393 [00:00<00:01, 175.90it/s]Loading weights:  35%|███▍      | 137/393 [00:00<00:01, 182.28it/s]Loading weights:  41%|████      | 160/393 [00:01<00:01, 187.12it/s]Loading weights:  46%|████▌     | 181/393 [00:01<00:01, 192.23it/s]Loading weights:  53%|█████▎    | 207/393 [00:01<00:00, 211.24it/s]Loading weights:  58%|█████▊    | 229/393 [00:01<00:00, 192.69it/s]Loading weights:  63%|██████▎   | 249/393 [00:01<00:00, 186.19it/s]Loading weights:  69%|██████▉   | 272/393 [00:01<00:00, 190.74it/s]Loading weights:  75%|███████▍  | 293/393 [00:01<00:00, 180.24it/s]Loading weights:  80%|███████▉  | 313/393 [00:01<00:00, 179.60it/s]Loading weights:  85%|████████▌ | 336/393 [00:01<00:00, 181.36it/s]Loading weights:  90%|█████████ | 355/393 [00:02<00:00, 174.38it/s]Loading weights:  97%|█████████▋| 383/393 [00:02<00:00, 200.66it/s]Loading weights: 100%|██████████| 393/393 [00:02<00:00, 175.38it/s]
+  V5 d01 1.6s cite=1/1 refused=False
+  V5 d02 1.8s cite=1/1 refused=False
+  V5 d03 2.2s cite=1/1 refused=False
+  V5 d04 2.5s cite=1/1 refused=False
+  V5 d05 2.3s cite=3/3 refused=False
+  V5 d06 2.4s cite=1/1 refused=False
+  V5 d07 2.5s cite=2/2 refused=False
+  V5 d08 2.4s cite=1/1 refused=False
+  V5 d09 2.5s cite=2/2 refused=False
+  V5 d10 2.4s cite=2/2 refused=False
+  V5 d11 2.8s cite=4/4 refused=False
+  V5 d12 2.8s cite=5/5 refused=False
+  V5 d13 2.6s cite=4/4 refused=False
+  V5 d14 2.4s cite=3/3 refused=False
+  V5 d15 3.1s cite=7/7 refused=False
+  [gemini] HTTP 429, thử lại sau 5s
+  [gemini] HTTP 429, thử lại sau 10s
+  V5 d16 18.4s cite=2/2 refused=False
+  V5 d17 2.7s cite=0/0 refused=True
+  V5 d18 2.3s cite=0/0 refused=True
+  V5 d19 3.1s cite=1/1 refused=False
+  V5 d20 3.9s cite=4/4 refused=False
+
+dev
+| Config | Hit@5 | Có trích dẫn | Trích dẫn hợp lệ | Trích dẫn trúng gold | Từ chối đúng | Từ chối nhầm | Số đúng | p50 / p95 (s) | token/câu | LLM call/câu |
+|---|---|---|---|---|---|---|---|---|---|---|
+| V4 | 1.00 | 0.94 | 1.00 | 0.95 | 1.00 | 0.06 | 0.50 (n=2) | 1.6 / 8.3 | 2247 | 1.10 |
+| V5 | 1.00 | 1.00 | 1.00 | 0.87 | 1.00 | 0.00 | 1.00 (n=2) | 2.5 / 4.6 | 2162 | 1.10 |
+done
