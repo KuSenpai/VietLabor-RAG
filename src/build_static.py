@@ -1,4 +1,4 @@
-"""Dựng trang demo tĩnh (HF Space static, miễn phí) từ kết quả V6b đã chạy sẵn: không gọi LLM.
+"""Dựng trang demo tĩnh (HF Space static, miễn phí) từ kết quả đánh giá đã lưu: không gọi LLM.
 
 Chạy:  python src/build_static.py     -> static_space/index.html
 Video demo (nếu có) đặt ở static_space/demo.mp4 thì trang tự nhúng.
@@ -9,17 +9,20 @@ import re
 from pathlib import Path
 
 import agent
+import eval_rag
+
+VERSION = "V6d"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static_space"
 # Câu chọn tay, mỗi câu minh hoạ một khả năng; đã đối chiếu từng câu với đáp án chuẩn (reports/week5.md).
 SAMPLES = [("holdout", "h01", "Câu hỏi đời thường: tìm lại bằng thuật ngữ luật"),
-           ("test", "t23", "Tình huống: tìm lại 2 lần mới ra Điều cấm"),
+           ("test", "t23", "Đi làm muộn và quy định về phạt tiền"),
            ("holdout", "h14", "Tình huống: thời hạn thanh toán khi nghỉ việc"),
            ("test", "t27", "Nhiều bước: tách thành 3 lượt tìm"),
            ("test", "t36", "Tính toán: ghép 2 văn bản, áp mức trần"),
-           ("holdout", "h07", "Gemini hết lượt: tự chuyển sang Groq, vẫn tính đúng"),
-           ("test", "t42", "Gõ không dấu: tự thêm dấu, đọc cả Điều rồi tính"),
+           ("holdout", "h07", "Tính tiền phép năm chưa nghỉ khi thôi việc"),
+           ("test", "t42", "Câu hỏi không dấu về số ngày nghỉ phép theo thâm niên"),
            ("test", "t39", "Ngoài phạm vi: tìm lại 1 lần rồi từ chối")]
 KIND = {"tool": "tool", "llm": "LLM", "guard": "guard"}
 
@@ -74,6 +77,7 @@ def trace(r: dict) -> str:
     for s in r["trace"]:
         inp = s["input"] if isinstance(s["input"], str) else json.dumps(s["input"], ensure_ascii=False)
         out = s["output"] if len(s["output"]) < 400 else s["output"][:400] + " …"
+        out = "\n".join(line.rstrip() for line in out.splitlines())
         rows.append(f'<tr><td>{s["step"]}</td><td><span class="k k-{s["kind"]}">{KIND.get(s["kind"], s["kind"])}</span></td>'
                     f'<td><code>{html.escape(s["name"])}</code></td><td>{html.escape(inp[:200])}</td>'
                     f'<td class="o">{html.escape(out)}</td><td>{s["seconds"]:.1f}</td></tr>')
@@ -118,10 +122,32 @@ video{width:100%;border-radius:12px;border:1px solid var(--line)}
 """
 
 
+def results():
+    """Dùng cùng dữ liệu và cách chấm với CLI, không gọi API."""
+    samples, rows = {}, []
+    fields = [("hit@5", "Hit@5"), ("hit", "Hit toàn bộ"), ("false_refuse", "Từ chối nhầm"),
+              ("num_ok", "Đáp số đúng"), ("refuse_ok", "Từ chối đúng câu ngoài phạm vi")]
+    for ds in ("test", "holdout"):
+        scores = {}
+        for cfg in ("V5", VERSION):
+            answers, questions = eval_rag.run(ds, cfg, cached_only=True)
+            scores[cfg] = eval_rag.per_question(answers, questions)
+            if cfg == VERSION:
+                samples[ds] = {r["id"]: r for r in answers}
+        for i, (key, label) in enumerate(fields):
+            group = f"{ds.title()} ({len(questions)} câu)" if i == 0 else ""
+            cells = []
+            for per in scores.values():
+                values = [m[key] for m in per if m[key] is not None]
+                value = (f"{sum(values) / len(values):.2f}".replace(".", ",") if key.startswith("hit")
+                         else f"{sum(values)}/{len(values)}")
+                cells.append(f'<td class="num">{value}</td>')
+            rows.append(f"<tr><td>{group}</td><td>{label}</td>{''.join(cells)}</tr>")
+    return samples, "\n".join(rows)
+
+
 def main() -> None:
-    res = {ds: {json.loads(x)["id"]: json.loads(x)
-                for x in (ROOT / "eval" / "results" / f"rag_{ds}_V6b.jsonl").open(encoding="utf-8")}
-           for ds in ("test", "holdout")}
+    res, table = results()
     cards = "\n".join(sample(i + 1, ds, q, cap, res[ds][q]) for i, (ds, q, cap) in enumerate(SAMPLES))
     nav = "".join(f'<li><a href="#{q}">{html.escape(res[ds][q]["question"][:90])}</a></li>' for ds, q, _ in SAMPLES)
     video = ('<h2>Video demo</h2><video controls preload="metadata" src="demo.mp4"></video>'
@@ -132,32 +158,28 @@ def main() -> None:
 <h1>VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn</h1>
 <p class="lead">Agentic RAG trên 9 văn bản (Bộ luật Lao động 2019, Luật BHXH 2024, Luật Việc làm 2025, nghị định hướng dẫn và xử phạt),
 cập nhật đến 21/12/2026. Mọi câu trả lời phải dẫn tới Điều/khoản cụ thể; trích dẫn được kiểm tra bằng code.</p>
-<p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình V6b, máy local có GPU),
+<p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình {VERSION}, máy local có GPU),
 không gọi mô hình khi bạn mở trang. Thông tin tham khảo, không thay thế tư vấn pháp lý.</p>
 {video}
 <h2>Kết quả đo</h2>
-<p>So với RAG một lượt (V5): agent (V6b) không còn từ chối nhầm câu có đáp án, tính đúng nhiều hơn, đổi lại tốn khoảng 2,3 lần token.</p>
-<table><thead><tr><th>Bộ câu</th><th>Metric</th><th class="num">RAG một lượt (V5)</th><th class="num">Agent (V6b)</th></tr></thead><tbody>
-<tr><td>Test (44 câu)</td><td>Tìm thấy Điều đúng (Hit)</td><td class="num">0,90</td><td class="num">1,00</td></tr>
-<tr><td></td><td>Từ chối nhầm câu có đáp án</td><td class="num">3/39</td><td class="num">0/39</td></tr>
-<tr><td></td><td>Đáp số đúng</td><td class="num">8/10</td><td class="num">9/10</td></tr>
-<tr><td></td><td>Từ chối đúng câu ngoài phạm vi</td><td class="num">5/5</td><td class="num">5/5</td></tr>
-<tr><td>Holdout (19 câu mới, chạy 1 lần)</td><td>Từ chối nhầm câu có đáp án</td><td class="num">4/15</td><td class="num">0/15</td></tr>
-<tr><td></td><td>Đáp số đúng</td><td class="num">7/9</td><td class="num">9/9</td></tr>
-<tr><td></td><td>Từ chối đúng câu ngoài phạm vi</td><td class="num">4/4</td><td class="num">4/4</td></tr>
-</tbody></table>
+<p>Trên hai bộ câu hỏi, {VERSION} trả lời đúng 20/21 câu có đáp số và không từ chối nhầm câu nào trong 54 câu có căn cứ.
+V5 trả lời đúng 15/21 câu có đáp số và từ chối nhầm 7/54 câu. Trên bộ test, {VERSION} dùng trung bình 5.234 token/câu, V5 dùng 2.131.</p>
+<p>Hit@5 đo tỷ lệ câu tìm thấy Điều phù hợp trong 5 đoạn đầu. Hit toàn bộ tính cả các đoạn agent đọc thêm.
+Cả hai chỉ số chỉ xét câu có đáp án.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Bộ câu</th><th>Chỉ số</th><th class="num">RAG một lượt (V5)</th><th class="num">Agent ({VERSION})</th></tr></thead><tbody>
+{table}
+</tbody></table></div>
 <h2>Cách hoạt động</h2>
 <ul><li><strong>Tìm kiếm lai:</strong> BM25 theo cặp âm tiết + vector (Vietnamese_Embedding), gộp bằng RRF, rerank bằng cross-encoder.</li>
 <li><strong>Agent tự viết</strong> (không framework), tối đa 6 bước, 4 tool: <code>search_law</code>, <code>get_article</code>,
 <code>check_validity</code>, <code>calculate</code> (phép tính bằng code, không để LLM tự nhân).</li>
-<li><strong>Kiểm tra trích dẫn:</strong> mã Điều không có trong các đoạn đã đọc thì bắt model sửa 1 lần, còn sai thì xoá.</li>
+<li><strong>Kiểm tra trích dẫn:</strong> nếu Điều, khoản hoặc điểm được dẫn thiếu trong các đoạn đã đọc thì bắt model sửa 1 lần, còn sai thì xoá.</li>
 <li><strong>Từ chối:</strong> trước khi nói "không tìm thấy", agent phải tìm lại ít nhất 1 lần bằng từ khác.</li>
 <li><strong>Dự phòng:</strong> Gemini (gemini-3.5-flash-lite) hết lượt thì chuyển sang Groq (qwen3.8-27b).</li></ul>
-<h2>8 câu mẫu</h2><nav><ol>{nav}</ol></nav>
+<h2>{len(SAMPLES)} câu mẫu</h2><nav><ol>{nav}</ol></nav>
 {cards}
 <h2>Hạn chế đã biết</h2>
-<ul><li>Phân tích lỗi phát hiện V6b nêu khung phạt của nghị định xử phạt (mức cho cá nhân) mà quên quy tắc tổ chức bị phạt gấp đôi ở Điều 7.
-Bản V6c đã sửa bằng cách gắn nhãn mức phạt vào từng Điều, và đúng 4/4 câu kiểm tra mới; các câu mẫu trên trang này là output của V6b, không câu nào nêu mức phạt.</li>
+<ul><li>{VERSION} vẫn tính sai câu t15 về tiền lương khoán sản phẩm vào ban đêm trong ngày lễ. Tìm đúng Điều luật chưa bảo đảm tính đúng kết quả.</li>
 <li>Bộ câu đánh giá nhỏ (63 câu test + holdout) và do người phát triển soạn, chưa phải câu hỏi của người dùng thật.</li>
 <li>Corpus chỉ gồm 9 văn bản; câu hỏi ngoài phạm vi (thuế, đất đai, BHYT…) sẽ bị từ chối.</li></ul>
 </main><script>

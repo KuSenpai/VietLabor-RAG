@@ -20,7 +20,7 @@ Mục tiêu: người xem thấy được 3 điều trong 3 phút. (1) Câu tr�
 | 1:00–1:35 | Bấm câu ví dụ *Công ty tôi ở vùng I, lương đóng BHTN bình quân 50 triệu...* | "Câu cần ghép hai văn bản: Luật Việc làm cho công thức 60%, nghị định lương tối thiểu cho mức trần. Phép tính do tool `calculate` làm bằng code, không để LLM tự nhân." |
 | 1:35–2:05 | Bấm câu ví dụ không dấu *nghi phep nam duoc may ngay neu lam o cty 11 nam*, rồi gõ tiếp: *Vậy nếu làm việc nặng nhọc thì sao?* | "Gõ không dấu vẫn hiểu. Câu hỏi tiếp theo được viết lại thành câu đầy đủ nhờ memory hội thoại." |
 | 2:05–2:30 | Gõ: *Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu?* | "Thuế không nằm trong 9 văn bản. Agent tìm lại một lần rồi từ chối, không bịa." |
-| 2:30–2:50 | Chuyển sang trang Space tĩnh, cuộn tới bảng "Kết quả đo" | "Trên 63 câu đánh giá: agent không còn từ chối nhầm câu có đáp án, đáp số đúng 18/19." |
+| 2:30–2:50 | Chuyển sang trang Space tĩnh, cuộn tới bảng "Kết quả đo" | "Trên 63 câu đánh giá: agent không còn từ chối nhầm câu có đáp án, V6d tính đúng 20/21 câu có đáp số." |
 
 ## Sau khi quay
 

@@ -9,4 +9,4 @@ pinned: false
 ---
 
 Trang demo tĩnh của trợ lý tra cứu pháp luật lao động Việt Nam có trích dẫn (agentic RAG).
-Các câu trả lời là output thật đã chạy sẵn; trang không gọi mô hình. Dựng bằng `src/build_static.py`.
+Trang hiển thị 8 câu trả lời và các bước tra cứu đã lưu của V6d. Trang không gọi mô hình khi mở. Dựng bằng `src/build_static.py`.
