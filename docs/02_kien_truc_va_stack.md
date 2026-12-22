@@ -1,6 +1,6 @@
 # 02 — Kiến trúc, tiếng Việt, tech stack & đánh giá
 
-Đề tài: **Trợ lý tra cứu pháp luật lao động có trích dẫn điều khoản** (tên repo gợi ý: `vn-labor-law-agent`).
+Đề tài: **Trợ lý tra cứu pháp luật lao động có trích dẫn điều khoản** ([VietLabor-RAG](https://github.com/KuSenpai/VietLabor-RAG)).
 
 Nguyên tắc thiết kế: **mỗi thành phần phải giải thích được trong 1 phút phỏng vấn**. Không thêm lớp trừu tượng nào mà baseline chưa chứng minh là cần.
 

@@ -128,8 +128,8 @@ def main() -> None:
              if (OUT / "demo.mp4").exists() else "")
     page = f"""<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trợ lý tra cứu luật lao động có trích dẫn</title><style>{CSS}</style></head><body><main>
-<h1>Trợ lý tra cứu luật lao động Việt Nam có trích dẫn</h1>
+<title>VietLabor-RAG — Trợ lý tra cứu luật lao động có trích dẫn</title><style>{CSS}</style></head><body><main>
+<h1>VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn</h1>
 <p class="lead">Agentic RAG trên 9 văn bản (Bộ luật Lao động 2019, Luật BHXH 2024, Luật Việc làm 2025, nghị định hướng dẫn và xử phạt),
 cập nhật đến 21/12/2026. Mọi câu trả lời phải dẫn tới Điều/khoản cụ thể; trích dẫn được kiểm tra bằng code.</p>
 <p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình V6b, máy local có GPU),

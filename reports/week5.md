@@ -136,15 +136,15 @@ Các bước deploy, **chỉ chạy khi bạn đồng ý** (thay `USER` bằng t
 ```
 
 ```powershell
-.venv\Scripts\hf repos create USER/tro-ly-luat-lao-dong --type space --sdk gradio
+.venv\Scripts\hf repos create USER/VietLabor-RAG --type space --sdk gradio
 ```
 
 ```powershell
-.venv\Scripts\hf upload USER/tro-ly-luat-lao-dong space . --repo-type space
+.venv\Scripts\hf upload USER/VietLabor-RAG space . --repo-type space
 ```
 
 ```powershell
-.venv\Scripts\hf upload USER/tro-ly-luat-lao-dong . . --repo-type space --include "app.py" --include "src/agent.py" --include "src/rag.py" --include "src/llm.py" --include "src/retrieval.py" --include "src/vn_text.py" --include "data/chunks.jsonl" --include "data/metadata.json" --include "data/cache/emb_dev_vn-emb.npy"
+.venv\Scripts\hf upload USER/VietLabor-RAG . . --repo-type space --include "app.py" --include "src/agent.py" --include "src/rag.py" --include "src/llm.py" --include "src/retrieval.py" --include "src/vn_text.py" --include "data/chunks.jsonl" --include "data/metadata.json" --include "data/cache/emb_dev_vn-emb.npy"
 ```
 
 ## Thay đổi code

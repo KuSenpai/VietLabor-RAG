@@ -1,5 +1,5 @@
 ---
-title: Tro ly luat lao dong
+title: VietLabor-RAG
 emoji: ⚖️
 colorFrom: blue
 colorTo: gray

@@ -58,8 +58,8 @@ def respond(message: str, chat: list, session):
     return "", chat, session, trace_rows(r), stats + ("\n\n" + notes if notes else "")
 
 
-with gr.Blocks(title="Trợ lý luật lao động") as demo:
-    gr.Markdown(f"## Trợ lý tra cứu luật lao động có trích dẫn\n{DISCLAIMER}")
+with gr.Blocks(title="VietLabor-RAG — Trợ lý luật lao động") as demo:
+    gr.Markdown(f"## VietLabor-RAG — Trợ lý tra cứu luật lao động có trích dẫn\n{DISCLAIMER}")
     session = gr.State(None)
     with gr.Row():
         with gr.Column(scale=3):

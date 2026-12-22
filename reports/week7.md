@@ -4,7 +4,7 @@ Ngày: 21/12/2026
 
 ## Tóm tắt
 
-- **Repo GitHub công khai:** https://github.com/KuSenpai/tro-ly-luat-lao-dong. `docs/03_lo_trinh_va_cv.md` (bullet CV, chuẩn bị phỏng vấn) giữ riêng, không nằm trong lịch sử commit. README có thêm mục ba trace mẫu.
+- **Repo GitHub công khai:** https://github.com/KuSenpai/VietLabor-RAG. `docs/03_lo_trinh_va_cv.md` (bullet CV, chuẩn bị phỏng vấn) giữ riêng, không nằm trong lịch sử commit. README có thêm mục ba trace mẫu.
 - **Đọc lại 5 câu còn sai của tuần 6, tìm nguyên nhân gốc.** Kết quả:
   - 2 câu đã sửa: t04 sửa được hoàn toàn, t15 sửa được một phần.
   - 2 câu là giới hạn của model sinh câu trả lời: t09, t43.
