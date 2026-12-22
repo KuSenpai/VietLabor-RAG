@@ -6,7 +6,7 @@
 V4 = hybrid RRF (không rerank), V5 = V4 + rerank top-20. Cả hai: viết lại câu hỏi không dấu, top-5 chunk.
 V6 = agent (src/agent.py) trên retriever V5, từ chối bằng code khi điểm rerank thấp; V6b = không chặn theo điểm,
 bắt tìm lại 1 lần trước khi từ chối (thiết kế sau khi xem lỗi V6 trên test). V6b-nr = V6b không rerank
-(cấu hình chạy trên HF Space CPU). Với V6, cột Hit@5 tính trên mọi chunk agent đã xem, không chỉ top-5.
+(cấu hình chạy trên HF Space CPU). Hit@5 xét 5 chunk đầu, Hit toàn bộ xét mọi chunk của câu hỏi.
 Câu trả lời lưu từng dòng ở eval/results/rag_{dataset}_{config}.jsonl; chạy lại thì bỏ qua câu đã có
 (API miễn phí hay 429/503 giữa chừng).
 """
@@ -31,10 +31,15 @@ def numbers(text: str) -> set[int]:
     return {int(re.sub(r"[.,\s]", "", m)) for m in re.findall(r"\d{1,3}(?:[.,\s]\d{3})+|\d+", text)}
 
 
-def run(dataset: str, cfg: str) -> list[dict]:
+def run(dataset: str, cfg: str, cached_only: bool = False) -> tuple[list[dict], list[dict]]:
     qs = [json.loads(x) for x in FILES[dataset].open(encoding="utf-8")]
     path = ROOT / "eval" / "results" / f"rag_{dataset}_{cfg}.jsonl"
     done = {json.loads(x)["id"]: json.loads(x) for x in path.open(encoding="utf-8")} if path.exists() else {}
+    if cached_only or all(q["id"] in done for q in qs):
+        missing = [q["id"] for q in qs if q["id"] not in done or done[q["id"]]["question"] != q["question"]]
+        if missing:
+            raise ValueError(f"{cfg}: thiếu kết quả hoặc câu hỏi đã thay đổi: {missing}")
+        return [done[q["id"]] for q in qs], qs
     rag.search("khởi động", rerank_n=0 if cfg.endswith("-nr") else CONFIGS.get(cfg, {}).get("rerank_n", 20))  # nạp model trước, để latency không tính lần nạp đầu
     with path.open("a", encoding="utf-8") as f:
         for q in qs:
@@ -61,14 +66,17 @@ def per_question(rows: list[dict], qs: list[dict]) -> list[dict]:
         got = [x for i in r["chunks"] for x in ([chunks[i]] if i in chunks else
                                                 [v for k, v in chunks.items() if k.startswith(i + ".")])]
         c = rag.check_citations(r["answer"], got)  # chấm lại theo bộ kiểm tra hiện tại
-        m = dict.fromkeys(["hit", "cited", "cvalid", "cprec", "refuse_ok", "false_refuse", "num_ok"])
+        m = dict.fromkeys(["hit", "hit@5", "cited", "cvalid", "cprec", "refuse_ok", "false_refuse", "num_ok"])
         m.update(id=q["id"], type=q["type"])
         if not q["answerable"]:
             m["refuse_ok"] = c["refused"]
         else:
             m["false_refuse"] = c["refused"]
             rel = {f"{g['doc_id']}:{g['dieu']}" for g in q["gold"] + q.get("acceptable", [])}
-            m["hit"] = any(":".join(ch.split(":")[:2]) in rel for ch in r["chunks"])
+            # Agent lưu chunk theo thứ tự gặp, bắt đầu bằng 5 kết quả lần tìm đầu.
+            matches = [":".join(ch.split(":")[:2]) in rel for ch in r["chunks"]]
+            m["hit@5"] = any(matches[:5])
+            m["hit"] = any(matches)
             n_all = len(c["valid"]) + len(c["invalid"])
             m["cited"] = n_all > 0
             if n_all:
@@ -88,7 +96,7 @@ def _mean(per, key):
 def metrics(rows: list[dict], qs: list[dict]) -> dict:
     per = per_question(rows, qs)
     t = np.array([r["seconds"]["total"] for r in rows])
-    return {"n": len(rows), "hit@5": _mean(per, "hit"), "has_citation": _mean(per, "cited"),
+    return {"n": len(rows), "hit@5": _mean(per, "hit@5"), "hit_all": _mean(per, "hit"), "has_citation": _mean(per, "cited"),
             "citation_valid": _mean(per, "cvalid"), "citation_in_gold": _mean(per, "cprec"),
             "refusal_acc": _mean(per, "refuse_ok"), "false_refusal": _mean(per, "false_refuse"),
             "number_correct": _mean(per, "num_ok"), "n_number": sum(m["num_ok"] is not None for m in per),
@@ -114,19 +122,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dataset", choices=list(FILES), default="dev")
     ap.add_argument("--configs", default="V4,V5")
+    ap.add_argument("--cached-only", action="store_true", help="Chỉ chấm kết quả đã lưu, không gọi API")
     args = ap.parse_args()
     res, per = {}, {}
     for cfg in args.configs.split(","):
-        rows, qs = run(args.dataset, cfg)
+        rows, qs = run(args.dataset, cfg, args.cached_only)
         res[cfg], per[cfg] = metrics(rows, qs), per_question(rows, qs)
-    print(f"\n{args.dataset}\n| Config | Hit@5 | Có trích dẫn | Trích dẫn hợp lệ | Trích dẫn trúng gold | Từ chối đúng | "
+    print(f"\n{args.dataset}\n| Config | Hit@5 | Hit toàn bộ | Có trích dẫn | Trích dẫn hợp lệ | Trích dẫn trúng gold | Từ chối đúng | "
           f"Từ chối nhầm | Số đúng | p50 / p95 (s) | token/câu | LLM call/câu |")
-    print("|---" * 11 + "|")
+    print("|---" * 12 + "|")
     for cfg, m in res.items():
-        print(f"| {cfg} | {m['hit@5']:.2f} | {m['has_citation']:.2f} | {m['citation_valid']:.2f} | {m['citation_in_gold']:.2f} | "
+        print(f"| {cfg} | {m['hit@5']:.2f} | {m['hit_all']:.2f} | {m['has_citation']:.2f} | {m['citation_valid']:.2f} | {m['citation_in_gold']:.2f} | "
               f"{m['refusal_acc']:.2f} | {m['false_refusal']:.2f} | {m['number_correct']:.2f} (n={m['n_number']}) | "
               f"{m['p50_s']:.1f} / {m['p95_s']:.1f} | {m['tokens']:.0f} | {m['llm_calls']:.2f} |")
-    print("\nTheo loại câu: Hit | Từ chối nhầm | Số đúng | Trích dẫn trúng gold | Từ chối đúng")
+    print("\nTheo loại câu: Hit toàn bộ | Từ chối nhầm | Số đúng | Trích dẫn trúng gold | Từ chối đúng")
     for cfg, m in res.items():
         for ty, v in m["by_type"].items():
             print(f"  {cfg} {ty:14} " + " | ".join(f"{x:.2f}" for x in v.values()))

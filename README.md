@@ -1,4 +1,4 @@
-# Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
+# VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
 
 **Demo (trang tĩnh, output thật đã chạy sẵn):** https://huggingface.co/spaces/quocngo/tro-ly-luat-lao-dong
 Video demo: xem trên trang Space (đang cập nhật).
@@ -31,17 +31,23 @@ Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn
 
 **End-to-end trên test (44 câu) và holdout (19 câu soạn sau khi chốt agent):**
 
-| Cấu hình | Hit | Từ chối nhầm | Từ chối đúng | Đáp số đúng | token/câu | LLM call/câu |
-|---|---|---|---|---|---|---|
-| V4: RAG một lượt, hybrid | 0,87 / – | 3/39 | 5/5 | 7/12 | 2.262 | 1,07 |
-| V5: RAG một lượt, + rerank | 0,90 / 0,80 | 3/39 · 4/15 | 5/5 · 4/4 | 8/12 · 7/9 | 2.131 | 1,07 |
-| V6: agent + chặn theo ngưỡng điểm | 0,87 / 0,73 | 5/39 · 4/15 | 5/5 · 4/4 | 8/12 · 8/9 | 3.135 | 1,11 |
-| V6b: agent, bắt tìm lại trước khi từ chối | 1,00 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 9/12 · 9/9 | 4.945 | 1,64 |
-| V6c: V6b + nhãn mức phạt tổ chức (Điều 7) | 0,97 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 10/12 · 9/9 | 5.006 | 1,64 |
-| **V6d: V6c + công thức, nhãn cấp huyện** | **1,00 / 1,00** | **0/39 · 0/15** | 5/5 · 4/4 | **11/12 · 9/9** | 5.234 | 1,68 |
-| V6b-nr: V6b không rerank (cho máy chỉ có CPU) | 0,92 / 1,00 | 0/39 · 0/15 | 5/5 · 3/4 | 9/12 · 9/9 | 5.813 | 1,77 |
+| Cấu hình | Hit@5 | Hit toàn bộ | Từ chối nhầm | Từ chối đúng | Đáp số đúng | token/câu | LLM call/câu |
+|---|---|---|---|---|---|---|---|
+| V4: RAG một lượt, hybrid | 0,87 / – | 0,87 / – | 3/39 | 5/5 | 7/12 | 2.262 | 1,07 |
+| V5: RAG một lượt, + rerank | 0,90 / 0,80 | 0,90 / 0,80 | 3/39 · 4/15 | 5/5 · 4/4 | 8/12 · 7/9 | 2.131 | 1,07 |
+| V6: agent + chặn theo ngưỡng điểm | 0,85 / 0,67 | 0,87 / 0,73 | 5/39 · 4/15 | 5/5 · 4/4 | 8/12 · 8/9 | 3.135 | 1,11 |
+| V6b: agent, bắt tìm lại trước khi từ chối | 0,90 / 0,80 | 1,00 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 9/12 · 9/9 | 4.945 | 1,64 |
+| V6c: V6b + nhãn mức phạt tổ chức (Điều 7) | 0,90 / 0,80 | 0,97 / 1,00 | 0/39 · 0/15 | 5/5 · 4/4 | 10/12 · 9/9 | 5.006 | 1,64 |
+| **V6d: V6c + công thức, nhãn cấp huyện** | 0,90 / 0,80 | **1,00 / 1,00** | **0/39 · 0/15** | 5/5 · 4/4 | **11/12 · 9/9** | 5.234 | 1,68 |
+| V6b-nr: V6b không rerank (cho máy chỉ có CPU) | 0,87 / 0,80 | 0,92 / 1,00 | 0/39 · 0/15 | 5/5 · 3/4 | 9/12 · 9/9 | 5.813 | 1,77 |
 
-Số liệu dạng "test · holdout"; Hit ghi "test / holdout"; token và LLM call tính trên test. Câu duy nhất V6d còn sai đáp số là t15 (390%, xem Phân tích lỗi).
+Hai cột Hit ghi theo thứ tự test / holdout và chỉ tính các câu có đáp án. Các cột đếm dùng dấu · để ngăn cách hai bộ. Token và số lượt gọi LLM tính trên test.
+
+- **Hit@5** (`hit@5`) đo tỷ lệ câu có ít nhất một Điều được chấp nhận trong 5 đoạn đầu tiên.
+- **Hit toàn bộ** (`hit_all`, trường `hit` khi phân tích từng câu) tính trên tất cả đoạn đã xem cho cùng câu hỏi, kể cả khi agent tìm lại hoặc đọc cả Điều.
+- **V6d** tìm đúng Điều trong 5 đoạn đầu ở 35/39 câu test và 12/15 câu holdout. Sau khi tra cứu thêm, kết quả đạt 39/39 và 15/15. Tìm được Điều đúng chưa đảm bảo câu trả lời đúng. Câu t15 vẫn sai đáp số.
+
+Bảng được chấm lại từ câu trả lời đã lưu trong `eval/results/`. Các nhãn V6b, V6c, V6d chỉ những lần chạy ở các phiên bản khác nhau. Mã hiện tại dùng chung logic agent mới nhất cho cả ba nhãn khi sinh câu trả lời mới.
 
 - **Agent so với RAG một lượt (V6d − V5):**
   - Từ chối nhầm: −0,27 trên holdout, CI [−0,47; −0,07]; −0,08 trên test, CI [−0,18; 0,00].
@@ -77,7 +83,7 @@ flowchart LR
   - `check_validity`: trạng thái hiệu lực và văn bản thay thế.
   - `calculate`: phép tính bằng AST, không `eval`, không để LLM tự nhân.
 - **Gemini hết lượt** (429/503, hoặc hết quota ngày) thì chuyển sang Groq.
-- **Memory hội thoại:** giữ 3 lượt gần nhất, các lượt cũ hơn được tóm tắt. Câu hỏi tiếp theo được viết lại thành câu độc lập trước khi tìm.
+- **Bộ nhớ hội thoại** giữ 3 lượt gần nhất. Nếu tóm tắt thất bại, ứng dụng giữ nguyên lịch sử, trả lời kèm cảnh báo và thử tóm tắt lại ở lượt sau. Câu hỏi tiếp theo được viết lại thành câu độc lập trước khi tìm.
 - **Trace:** mỗi bước (tool, LLM, guard) ghi ra JSONL kèm thời gian và token.
 
 ## Agent làm gì: ba trace mẫu
@@ -120,7 +126,7 @@ Trích từ `eval/results/rag_test_V6b.jsonl`; output đã rút gọn. App Gradi
 - **Chuẩn hoá Unicode NFC** và vị trí dấu (`hoà`/`hòa`) trước khi tách token.
 - **BM25 theo cặp âm tiết (bigram)** tốt hơn tách từ: trên Zalo Legal MRR@10 0,666 so với 0,593 (pyvi, underthesea), lại không cần thư viện NLP. Vector (`Vietnamese_Embedding`) không cần tách từ.
 - **Câu không dấu:** mọi retriever đều hỏng (2/2 câu không dấu ở dev không vào top 10). Từ điển viết tắt không cải thiện gì đo được. Cách sửa là dùng LLM thêm dấu khi dưới 30% âm tiết có dấu.
-- **Chunk theo cấu trúc văn bản luật** (Chương → Điều → khoản → điểm), giữ dòng mở đầu khoản khi tách theo điểm. Nhờ vậy trích dẫn được tới `[139264:35:2:b]`.
+- **Chunk theo cấu trúc văn bản luật** (Chương → Điều → khoản → điểm), giữ dòng mở đầu khoản khi tách theo điểm. Ví dụ `[139264:35:2:b]` chỉ hợp lệ khi đoạn đã đọc có điểm b thuộc khoản 2 Điều 35. Với khoảng khoản, mọi khoản trong khoảng phải xuất hiện và thứ tự phải tăng. Bộ kiểm tra đối chiếu nhãn trong văn bản, chưa xác minh ý nghĩa của từng nhận định.
 
 ## Đánh giá
 
@@ -136,7 +142,7 @@ Trích từ `eval/results/rag_test_V6b.jsonl`; output đã rút gọn. App Gradi
 - **Faithfulness bằng LLM-judge không được dùng làm kết quả chính.** Judge (Groq `gpt-oss-120b`) kết luận 5 câu "không có căn cứ" trên test, cả 5 đều là chấm sai. Đối chiếu tay 20 câu thì mọi câu đều có căn cứ, nên mẫu không có câu sai nào và kappa không xác định.
 - **Hạn chế của bộ câu:** câu hỏi và đáp án chuẩn do người phát triển soạn (có Claude hỗ trợ), mỗi đáp án đã đối chiếu nguyên văn Điều luật. Chưa có câu hỏi của người dùng thật.
 
-Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval_rag.py --dataset test --configs V5,V6c`.
+Đánh giá riêng bộ truy xuất trên Zalo bằng `python src/eval_retrieval.py --dataset zalo`. Xem hướng dẫn chấm lại V6d bên dưới.
 
 ## Phân tích lỗi
 
@@ -174,7 +180,7 @@ Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval
 |---|---|---|---|
 | LLM sinh câu trả lời | Gemini `gemini-3.5-flash-lite` (dự phòng Groq `qwen/qwen3.8-27b`) | Model có bước suy nghĩ | Nhanh (~1 s), miễn phí; model suy nghĩ mất 47 s mỗi câu |
 | Embedding | `AITeamVN/Vietnamese_Embedding` | bge-m3 gốc, Gemini embedding | MRR@10 0,803 so với 0,657 trên Zalo; chạy local |
-| Vector DB | Nhân ma trận numpy (tìm chính xác) | Qdrant, FAISS | 1.340 chunk: tìm chính xác mất vài ms, không cần ANN |
+| Vector DB | Nhân ma trận numpy (tìm chính xác) | Qdrant, FAISS | 1.341 chunk: tìm chính xác mất vài ms, không cần ANN |
 | Kết hợp BM25 + vector | RRF (k = 60) | Cộng điểm có trọng số | Hai loại điểm khác thang đo; RRF không cần tinh chỉnh trọng số trên bộ test nhỏ |
 | Agent | Tự viết | LangGraph, LlamaIndex | Kiểm soát từng bước (retry, giới hạn bước, trace, đếm token); khoảng 320 dòng |
 | Từ chối | Bắt tìm lại 1 lần rồi mới được từ chối | Ngưỡng điểm rerank | Ngưỡng chọn trên dev chặn nhầm 5 câu có đáp án trên test; không ngưỡng nào tách được câu dùng từ đời thường khỏi câu ngoài phạm vi |
@@ -186,34 +192,41 @@ Chạy lại: `python src/eval_retrieval.py --dataset zalo` và `python src/eval
 - **Bộ luật Lao động đã được sửa bằng Luật 52/2026/QH16**: ngày lễ tăng từ 11 lên 13 ngày, Điều 202, 205, 211 chuyển sang cấp xã. Luật này chưa có trong corpus; khi bắt đầu áp dụng (một số quy định từ 01/03/2027 [cần kiểm tra]), câu trả lời về các Điều này sẽ lỗi thời.
 - **3 công thức bị thiếu hẳn trong bản số hóa** (khoản 1 Điều 57 NĐ 145; Điều 23, 24 văn bản 178757): đã đánh dấu "bị thiếu" trong đoạn văn để model không tưởng văn bản liền mạch.
 - **Quota miễn phí:** Gemini cho 500 request/ngày (khoảng 270 câu). Groq dự phòng từ chối request dài hơn 7.000 token/phút.
-- **Rerank trên CPU** mất khoảng 37 s mỗi lượt tìm (2 luồng). Không có GPU thì app tự tắt rerank: Hit trên test giảm từ 1,00 xuống 0,92, số câu từ chối nhầm không đổi.
+- **Rerank trên CPU** mất khoảng 37 s mỗi lượt tìm (2 luồng). Không có GPU thì app tự tắt rerank: Hit toàn bộ trên test của V6b giảm từ 1,00 xuống 0,92, số câu từ chối nhầm không đổi.
 - **Hướng tiếp theo:** thêm văn bản hợp nhất và Luật An toàn, vệ sinh lao động; thu thập câu hỏi thật; thử model local (Ollama) để bỏ phụ thuộc quota.
 
 ## Chạy local
 
-Yêu cầu: Python 3.11; GPU là tuỳ chọn (không có GPU thì rerank tự tắt).
+Dùng Python 3.11 và PowerShell tại thư mục gốc. Gradio tự tắt rerank khi máy không có GPU CUDA. Repo đã có dữ liệu xử lý sẵn gồm 9 văn bản, 725 Điều và 1.341 đoạn.
 
 ```powershell
-python -m venv .venv; .venv\Scripts\pip install -r requirements.txt
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ```powershell
-copy .env.example .env    # rồi điền GEMINI_API_KEY, GROQ_API_KEY
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+
+Điền `GEMINI_API_KEY` và `GROQ_API_KEY` trong `.env` để dùng chatbot. Lần chạy đầu cần mạng để tải model. Ứng dụng tự tạo `data/cache/` và lưu embedding để dùng lại.
 
 ```powershell
-.venv\Scripts\python src\ingest.py          # tải văn bản, parse, chunk (~1 phút)
+.\.venv\Scripts\python.exe app.py
 ```
+
+Mở http://127.0.0.1:7860. Chỉ chạy `.\.venv\Scripts\python.exe src\ingest.py` khi cần tải nguồn và dựng lại dữ liệu.
+
+### Kiểm thử và chấm lại ngoại tuyến
+
+Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key. Bộ test có 34 ca, bao gồm khởi tạo cache, lỗi tóm tắt, kiểm tra trích dẫn và phân biệt hai chỉ số Hit.
 
 ```powershell
-.venv\Scripts\python src\eval_rag.py --dataset test --configs V6c
+.\.venv\Scripts\python.exe -m pytest tests -q
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d --cached-only
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d --cached-only
 ```
 
-```powershell
-.venv\Scripts\python app.py                 # http://127.0.0.1:7860
-```
-
-Test: `.venv\Scripts\python -m pytest tests` (27 test, chạy dưới 2 giây, không gọi API). Lần đầu chạy, embedding corpus được tính và lưu vào `data/cache/`.
+`--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
 
 ## Dữ liệu và license
 
@@ -222,7 +235,7 @@ Test: `.venv\Scripts\python -m pytest tests` (27 test, chạy dưới 2 giây, k
 - **Model:**
   - `AITeamVN/Vietnamese_Embedding`: license ghi không thống nhất (model card ghi Apache 2.0, trang repo ghi CC-BY-NC-4.0), nên coi là chỉ dùng phi thương mại.
   - `AITeamVN/Vietnamese_Reranker`: Apache 2.0.
-- **Báo cáo từng tuần:** `reports/week1.md` … `reports/week6.md`.
+- **Báo cáo từng tuần:** `reports/week1.md` … `reports/week7.md`.
 
 ## Disclaimer
 

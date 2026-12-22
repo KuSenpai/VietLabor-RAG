@@ -182,3 +182,16 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("ok", name)
+
+
+def test_summary_failure_preserves_history_and_answer():
+    s = agent.Session(k=1)
+    s.turns = [("Q1", "A1")]
+    s.summary = "old"
+    _fake(["Câu hai?", "A2 [139264:98].", llm.RateLimited("429")])
+    r = s.ask("Câu hai?")
+    assert r["warnings"] and r["answer"].startswith("A2")
+    assert s.summary == "old" and len(s.turns) == 2 and s.turns[0] == ("Q1", "A1")
+    _fake(["Câu ba?", "A3 [139264:98].", "summary1", "summary2"])
+    s.ask("Câu ba?")
+    assert s.summary == "summary2" and len(s.turns) == 1

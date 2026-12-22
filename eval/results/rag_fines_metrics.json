@@ -2,6 +2,7 @@
  "V6c": {
   "n": 4,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.8333333333333334,
@@ -26,6 +27,7 @@
  "V6d": {
   "n": 4,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.9375,

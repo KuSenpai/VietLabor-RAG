@@ -21,7 +21,7 @@ import retrieval as R
 
 REFUSAL = "Không tìm thấy căn cứ"
 CITE = re.compile(r"\[(\d[\d-]*:[^\]]*)\]")  # mọi thứ trông như trích dẫn: [số:...]; mã ngoài dataset dạng 283-2026
-CITE_OK = re.compile(r"(\d[\d-]*):(\d+)(?::(\d+)(?:[–-](\d+))?(?::([a-zđ])(?::?[a-zđ]?\d)?)?)?")  # doc:điều[:khoản[–khoản][:điểm]]
+CITE_OK = re.compile(r"(\d[\d-]*):(\d+)(?::(\d+)(?:[–-](\d+))?(?::([a-zđ])(?::?([a-zđ]?\d+))?)?)?")  # doc:điều[:khoản[–khoản][:điểm]]
 
 SYSTEM = f"""Bạn là trợ lý tra cứu pháp luật lao động Việt Nam. Chỉ trả lời dựa trên các trích đoạn văn bản được cung cấp.
 Quy tắc:
@@ -44,6 +44,7 @@ def _index():
     """Nạp 1 lần: chunk, BM25 bigram, embedding chunk (dùng chung cache với eval_retrieval)."""
     import pickle
     chunks = [json.loads(x) for x in (R.CACHE.parent / "chunks.jsonl").open(encoding="utf-8")]
+    R.CACHE.mkdir(parents=True, exist_ok=True)
     tok_path, sha_path = R.CACHE / "tok_dev_bigram.pkl", R.CACHE / "corpus.sha1"
     sha = hashlib.sha1("\n".join(c["text"] for c in chunks).encode()).hexdigest()
     if not sha_path.exists() or sha_path.read_text() != sha:
@@ -131,18 +132,39 @@ def label(c: dict) -> str:
 
 
 def check_citations(text: str, chunks: list[dict]) -> dict:
-    """Trích dẫn hợp lệ = Điều nằm trong các chunk đưa cho LLM, và khoản (nếu ghi) có trong Điều đó."""
-    khoan = {}
+    """Chỉ chấp nhận Điều, khoản và nhãn điểm có trong đoạn đã cung cấp."""
+    articles = {}
     for c in chunks:
-        khoan.setdefault((c["doc_id"], c["dieu"]), set()).update(c["khoan"])
+        clauses = articles.setdefault((c["doc_id"], c["dieu"]), {})
+        for k in c["khoan"]:
+            clauses.setdefault(k, set())
+        current = None
+        for line in c.get("text", "").splitlines():
+            if m := re.match(r"^(\d+)\.\s", line):
+                current = int(m[1])
+            elif current in c["khoan"] and (m := re.match(r"^([a-zđ]\d*)\)\s", line)):
+                clauses[current].add(m[1])
+
+    def supported(m):
+        clauses = articles.get((m[1], int(m[2])))
+        if clauses is None or not m[3]:
+            return clauses is not None
+        start, end = int(m[3]), int(m[4] or m[3])
+        if end < start or end - start >= len(clauses):
+            return False
+        point, sub = m[5], m[6]
+        if sub:
+            point = point + sub if sub.isdigit() else sub
+            if not point.startswith(m[5]):
+                return False
+        return all(k in clauses and (not point or point in clauses[k]) for k in range(start, end + 1))
+
     valid, invalid = [], []
-    # ponytail: chỉ kiểm tới khoản; điểm chỉ kiểm cú pháp (chunk không lưu danh sách điểm).
     # LLM hay gộp nhiều mã trong 1 cặp ngoặc, ghi khoảng khoản "1–2", điểm con "d1": vẫn là trích dẫn thật.
     for group in CITE.findall(text):
         for cite in (x.strip() for x in re.split(r"[,;]", group) if x.strip()):
             m = CITE_OK.fullmatch(cite)
-            ok = bool(m) and (m[1], int(m[2])) in khoan and all(
-                int(k) in khoan[(m[1], int(m[2]))] for k in (m[3], m[4]) if k)
+            ok = m and supported(m)
             (valid if ok else invalid).append(cite)
     return {"valid": valid, "invalid": invalid, "refused": REFUSAL.lower() in text.lower()}
 

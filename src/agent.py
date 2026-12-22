@@ -306,9 +306,19 @@ class Session:
     def ask(self, question: str, **kw) -> dict:
         r = answer(question, history=self.history(), **kw)
         self.turns.append((question, r["answer"]))
-        if len(self.turns) > self.k:
-            (q, a), self.turns = self.turns[0], self.turns[1:]
-            self.summary = llm.chat([{"role": "user", "content": SUMMARY.format(old=self.summary or "(chưa có)", q=q, a=a)}])["text"]
+        while len(self.turns) > self.k:
+            q, a = self.turns[0]
+            prompt = SUMMARY.format(old=self.summary or "(chưa có)", q=q, a=a)
+            try:
+                summary = llm.chat([{"role": "user", "content": prompt}])["text"].strip()
+            except (RuntimeError, OSError, ValueError, KeyError, IndexError):
+                summary = ""
+            if summary:
+                self.summary = summary
+                self.turns.pop(0)
+            else:
+                r["warnings"].append("Chưa tóm tắt được lịch sử. Đã giữ nguyên các lượt trò chuyện.")
+                return r
         return r
 
 

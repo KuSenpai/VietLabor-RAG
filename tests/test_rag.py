@@ -7,7 +7,8 @@ from rag import check_citations, needs_rewrite  # noqa: E402
 
 
 def test_check_citations():
-    chunks = [{"doc_id": "139264", "dieu": 35, "khoan": [1, 2]}, {"doc_id": "139264", "dieu": 25, "khoan": []}]
+    chunks = [{"doc_id": "139264", "dieu": 35, "khoan": [1, 2],
+               "text": "1. Một\nc) Điểm c\nd) Điểm d\nd1) Chi tiết\n2. Hai"}, {"doc_id": "139264", "dieu": 25, "khoan": []}]
     r = check_citations("Nghỉ [139264:35:2], điểm [139264:35:1:c], thử việc [139264:25] [Câu hỏi]; "
                         "sai khoản [139264:35:9], sai điều [139264:99], sai cú pháp [139264:35:k2].", chunks)
     assert r["valid"] == ["139264:35:2", "139264:35:1:c", "139264:25"]
@@ -64,3 +65,29 @@ def test_district_note():
     assert "cấp xã" in district_note("139264", 211) and "129/2025" in district_note("139264", 211)
     assert district_note("139264", 202).startswith("chính quyền cấp huyện đã bãi bỏ") and "129" not in district_note("139264", 202)
     assert district_note("139264", 107) == ""
+
+
+def test_citation_scope():
+    chunks = [{"doc_id": "1", "dieu": 2, "khoan": [1, 3],
+               "text": "1. Một\na) Nội dung\na1) Chi tiết\n3. Ba\nđ) Nội dung"}]
+    r = check_citations("[1:2:1-3, 1:2:3-1, 1:2:3:a, 1:2:1:a2, 1:2:1:a:đ1, 1:2:3:đ, 1:2:1:a1]", chunks)
+    assert r["valid"] == ["1:2:3:đ", "1:2:1:a1"]
+    assert len(r["invalid"]) == 5
+
+
+def test_empty_cache(tmp_path, monkeypatch):
+    import rag
+    import numpy as np
+    (tmp_path / "chunks.jsonl").write_text('{"text":"abc"}', encoding="utf8")
+    monkeypatch.setattr(rag.R, "CACHE", tmp_path / "cache")
+    monkeypatch.setattr(rag.R, "encode", lambda *a, **kw: np.ones((1, 2)))
+    rag._index.__wrapped__()
+    assert (tmp_path / "cache" / "tok_dev_bigram.pkl").exists()
+
+
+def test_first_five_vs_all():
+    from eval_rag import per_question
+    row = {"chunks": [f"1:{i}" for i in range(1, 7)], "answer": ""}
+    q = {"id": "q", "type": "test", "answerable": True, "gold": [{"doc_id": "1", "dieu": 6}]}
+    m, = per_question([row], [q])
+    assert m["hit"] and not m["hit@5"]

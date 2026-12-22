@@ -2,21 +2,67 @@
  "V4": {
   "n": 20,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 0.9444444444444444,
   "citation_valid": 1.0,
   "citation_in_gold": 0.9490196078431372,
   "refusal_acc": 1.0,
   "false_refusal": 0.05555555555555555,
-  "number_correct": 0.5,
-  "n_number": 2,
+  "number_correct": 0.3333333333333333,
+  "n_number": 3,
   "p50_s": 1.636383900004148,
   "p95_s": 8.25500299500311,
   "tokens": 2247.2,
-  "llm_calls": 1.1
+  "llm_calls": 1.1,
+  "by_type": {
+   "single_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.9047619047619049,
+    "refuse_ok": NaN
+   },
+   "situation": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": 0.0,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "multi_hop": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 0.9333333333333332,
+    "refuse_ok": NaN
+   },
+   "calculation": {
+    "hit": 1.0,
+    "false_refuse": 0.5,
+    "num_ok": 0.5,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   },
+   "unanswerable": {
+    "hit": NaN,
+    "false_refuse": NaN,
+    "num_ok": NaN,
+    "cprec": NaN,
+    "refuse_ok": 1.0
+   },
+   "no_diacritics": {
+    "hit": 1.0,
+    "false_refuse": 0.0,
+    "num_ok": NaN,
+    "cprec": 1.0,
+    "refuse_ok": NaN
+   }
+  }
  },
  "V5": {
   "n": 20,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.8657407407407407,
@@ -76,13 +122,14 @@
  "V6": {
   "n": 20,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.914814814814815,
   "refusal_acc": 1.0,
   "false_refusal": 0.0,
-  "number_correct": 1.0,
-  "n_number": 2,
+  "number_correct": 0.6666666666666666,
+  "n_number": 3,
   "p50_s": 2.65577415000007,
   "p95_s": 6.17795179499881,
   "tokens": 3340.85,
@@ -98,7 +145,7 @@
    "situation": {
     "hit": 1.0,
     "false_refuse": 0.0,
-    "num_ok": NaN,
+    "num_ok": 0.0,
     "cprec": 1.0,
     "refuse_ok": NaN
    },
@@ -160,7 +207,7 @@
    ]
   },
   "num_ok": {
-   "n": 2,
+   "n": 3,
    "diff": 0.0,
    "ci": [
     0.0,
@@ -168,7 +215,7 @@
    ],
    "win/tie/loss": [
     0,
-    2,
+    3,
     0
    ]
   },
@@ -176,8 +223,8 @@
    "n": 18,
    "diff": 0.049074074074074076,
    "ci": [
-    -0.04814814814814814,
-    0.1527777777777778
+    -0.041666666666666664,
+    0.1463194444444443
    ],
    "win/tie/loss": [
     4,
@@ -202,6 +249,7 @@
  "V6b": {
   "n": 20,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.8888888888888888,
@@ -328,6 +376,7 @@
  "V6c": {
   "n": 20,
   "hit@5": 1.0,
+  "hit_all": 1.0,
   "has_citation": 1.0,
   "citation_valid": 1.0,
   "citation_in_gold": 0.8062830687830689,

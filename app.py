@@ -1,4 +1,4 @@
-"""Giao diện Gradio cho agent tra cứu luật lao động (V6b).
+"""Giao diện Gradio cho agent tra cứu luật lao động (V6d).
 
 Chạy local:  python app.py      (mở http://127.0.0.1:7860)
 Trên HF Spaces: file này là entry point; key đặt trong Settings > Secrets (GEMINI_API_KEY, GROQ_API_KEY).
