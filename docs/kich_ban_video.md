@@ -29,5 +29,5 @@ Mục tiêu: người xem thấy được 3 điều trong 3 phút. (1) Câu tr�
 - Chạy `python src/build_static.py` để trang tự nhúng video, rồi upload lại:
 
 ```powershell
-.venv\Scripts\hf upload quocngo/tro-ly-luat-lao-dong static_space . --repo-type space --commit-message "Add demo video"
+.venv\Scripts\hf upload quocngo/VietLabor-RAG static_space . --repo-type space --commit-message "Add demo video"
 ```

@@ -1,6 +1,6 @@
 # VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
 
-**Demo (trang tĩnh, output thật đã chạy sẵn):** https://huggingface.co/spaces/quocngo/tro-ly-luat-lao-dong
+**Demo (trang tĩnh, output thật đã chạy sẵn):** https://huggingface.co/spaces/quocngo/VietLabor-RAG
 Video demo: xem trên trang Space (đang cập nhật).
 
 Agentic RAG trả lời câu hỏi về Bộ luật Lao động, BHXH, bảo hiểm thất nghiệp và xử phạt. Mỗi ý trong câu trả lời phải dẫn tới Điều/khoản cụ thể, và trích dẫn được kiểm tra bằng code. Toàn bộ chạy với chi phí 0 đồng: model mã nguồn mở chạy local và API gói miễn phí.

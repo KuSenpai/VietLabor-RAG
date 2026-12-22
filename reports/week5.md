@@ -22,7 +22,7 @@ Ngày: 21/12/2026
   - Kế hoạch ở `docs/02_kien_truc_va_stack.md` ghi CPU Basic miễn phí; thông tin đó đã cũ.
   - Gói `space/` vẫn giữ lại, để dùng nếu sau này có PRO hoặc đổi nơi host.
 - **Thay bằng Space tĩnh + video:**
-  - **Link công khai:** https://huggingface.co/spaces/quocngo/tro-ly-luat-lao-dong
+  - **Link công khai:** https://huggingface.co/spaces/quocngo/VietLabor-RAG
   - Trang có bảng kết quả đo và 8 câu mẫu là output thật của V6b, có trích dẫn mở được nguyên văn và trace từng bước. Trang không gọi LLM nên không tốn quota.
   - Video quay app thật: kịch bản ở `docs/kich_ban_video.md`, bạn tự quay.
 
@@ -31,7 +31,7 @@ Ngày: 21/12/2026
 | Deliverable (theo `docs/03_lo_trinh_va_cv.md`) | Trạng thái |
 |---|---|
 | Gradio: câu trả lời + trích dẫn bấm mở nguyên văn Điều + panel "agent đã làm gì" | ✅ `app.py`, đã kiểm tra trên trình duyệt. Dùng `gr.Blocks` thay `ChatInterface` để đặt panel trace cạnh khung chat |
-| Deploy HF Spaces CPU Basic | ⚠️ HF trả 402: Gradio Space trên CPU Basic cần PRO. Thay bằng **Space tĩnh** (miễn phí): https://huggingface.co/spaces/quocngo/tro-ly-luat-lao-dong |
+| Deploy HF Spaces CPU Basic | ⚠️ HF trả 402: Gradio Space trên CPU Basic cần PRO. Thay bằng **Space tĩnh** (miễn phí): https://huggingface.co/spaces/quocngo/VietLabor-RAG |
 | Đo cold start và latency p50/p95 trên Space | ⚠️ Không áp dụng cho Space tĩnh. Đã đo trên máy với CPU 2 luồng (bên dưới) |
 | Video demo (dự phòng trong kế hoạch) | ⏳ Kịch bản `docs/kich_ban_video.md`; chờ bạn quay |
 | Tối ưu latency (giảm top-k rerank, cắt độ dài passage) | ✅ Đã đo 4 mức rerank trên CPU; chọn tắt rerank và đã đo ảnh hưởng chất lượng |
@@ -168,7 +168,7 @@ Chạy lại:
 ```
 python app.py                                                   # http://127.0.0.1:7860
 python src/build_static.py                                      # static_space/index.html
-hf upload quocngo/tro-ly-luat-lao-dong static_space . --repo-type space
+hf upload quocngo/VietLabor-RAG static_space . --repo-type space
 python src/eval_rag.py --dataset test --configs V5,V6b,V6b-nr
 ```
 
