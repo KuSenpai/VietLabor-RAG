@@ -86,40 +86,51 @@ flowchart LR
 - **Bộ nhớ hội thoại** giữ 3 lượt gần nhất. Nếu tóm tắt thất bại, ứng dụng giữ nguyên lịch sử, trả lời kèm cảnh báo và thử tóm tắt lại ở lượt sau. Câu hỏi tiếp theo được viết lại thành câu độc lập trước khi tìm.
 - **Trace:** mỗi bước (tool, LLM, guard) ghi ra JSONL kèm thời gian và token.
 
-## Agent làm gì: ba trace mẫu
+## Ba trace mẫu của V6d
 
-Trích từ `eval/results/rag_test_V6b.jsonl`; output đã rút gọn. App Gradio hiện bảng này ở panel bên phải mỗi câu trả lời.
+Các bảng tóm tắt [nhật ký chạy V6d](eval/results/rag_test_V6d.jsonl) với `gemini-3.5-flash-lite`. Bấm vào tiêu đề từng câu để xem câu trả lời và mở **Agent đã làm gì** trên demo.
 
-**t36: cần số liệu ở văn bản khác, rồi tính.** 4 lượt gọi LLM, 16.316 token, 15,0 giây.
+### [t36 · Tra mức lương tối thiểu và tính trần trợ cấp](https://quocngo-vietlabor-rag.static.hf.space/#t36)
 
-| # | Loại | Tên | Input | Output (rút gọn) |
-|---|---|---|---|---|
-| 0 | tool | search_law | câu hỏi gốc | `179273:39` (Luật Việc làm, mức hưởng trợ cấp thất nghiệp), … |
-| 1 | llm | gemini | | gọi `search_law("mức lương tối thiểu vùng I theo Chính phủ công bố")` |
-| 2 | tool | search_law | | `183939:3` NĐ 293/2025, Điều 3 Mức lương tối thiểu |
-| 3–4 | llm → tool | calculate | `5 * 5310000` | 26.550.000 |
-| 5–6 | llm → tool | calculate | `0.6 * 50000000` | 30.000.000 |
-| 7 | llm | gemini | | Kết luận: 30 triệu vượt trần nên chỉ được **26.550.000 đồng/tháng** [179273:39:1, 183939:3:1] |
+> Công ty tôi ở vùng I, lương đóng bảo hiểm thất nghiệp bình quân 6 tháng cuối của tôi là 50 triệu. Mỗi tháng tôi được trợ cấp thất nghiệp bao nhiêu?
 
-**t27: câu hai ý, tách thành hai truy vấn con.** 2 lượt gọi LLM, 8.950 token.
+4 lượt gọi LLM · 4 lượt gọi công cụ · 17.039 token · 14,7 giây
 
-| # | Loại | Tên | Input | Output (rút gọn) |
-|---|---|---|---|---|
-| 0 | tool | search_law | câu hỏi gốc | `139264:46`, `139264:48`, … (trợ cấp thôi việc, chưa trúng) |
-| 1 | llm | gemini | | gọi song song 2 truy vấn |
-| 2 | tool | search_law | "trợ cấp mất việc làm điều 47 …" | `139264:47`, điểm 8,6 |
-| 3 | tool | search_law | "phương án sử dụng lao động điều 44 …" | `139264:44`, điểm 8,7 |
-| 4 | llm | gemini | | Nghĩa vụ trước khi cho nghỉ (Điều 42, 44) và trợ cấp mất việc làm (Điều 47) |
+| Bước | Thành phần | Thao tác và kết quả |
+|---|---|---|
+| 0 | `search_law` | Tìm thấy Điều 39 Luật Việc làm (`179273:39`) về mức hưởng trợ cấp thất nghiệp. |
+| 1–2 | Gemini → `search_law` | Tìm “lương tối thiểu vùng I mới nhất” và nhận được Điều 3 Nghị định 293/2025/NĐ-CP (`183939:3`). |
+| 3–4 | Gemini → `calculate` | Tính 60% mức lương bình quân bằng `50000000 * 0.6`, được 30.000.000 đồng. |
+| 5–6 | Gemini → `calculate` | Tính mức trần bằng `5 * 5310000`, được 26.550.000 đồng. |
+| 7 | Gemini | So sánh hai kết quả và trả lời **26.550.000 đồng/tháng** theo `179273:39:1` và `183939:3:1`. |
 
-**t40: ngoài phạm vi (thuế TNCN), từ chối sau khi đã tìm lại.** 3 lượt gọi LLM, 8.455 token.
+### [t27 · Tách câu hỏi về tái cơ cấu thành hai truy vấn](https://quocngo-vietlabor-rag.static.hf.space/#t27)
 
-| # | Loại | Tên | Input | Output (rút gọn) |
-|---|---|---|---|---|
-| 0 | tool | search_law | câu hỏi gốc | điểm top-1 -9,68 |
-| 1 | llm | gemini | | "Không tìm thấy căn cứ…" |
-| 2 | guard | nudge_research | | yêu cầu tìm lại bằng thuật ngữ pháp lý |
-| 3–4 | llm → tool | search_law | "thu nhập chịu thuế thu nhập cá nhân tiền ăn giữa ca…" | chỉ ra các chunk đã có, điểm -7,1 |
-| 5 | llm | gemini | | "Không tìm thấy căn cứ trong các văn bản được cung cấp." |
+> Công ty tái cơ cấu và định cho tôi nghỉ việc. Trước khi cho nghỉ công ty phải làm gì, và tôi được trợ cấp gì?
+
+2 lượt gọi LLM · 3 lượt gọi công cụ · 9.296 token · 6,3 giây
+
+| Bước | Thành phần | Thao tác và kết quả |
+|---|---|---|
+| 0 | `search_law` | Tìm được Điều 42, 46 và 48 của Bộ luật Lao động, còn thiếu Điều 44 và 47. |
+| 1 | Gemini | Đề xuất hai truy vấn trong cùng một lượt gọi. |
+| 2 | `search_law` | “trợ cấp mất việc làm Điều 47 Bộ luật Lao động 2019” → `139264:47`, điểm 8,8. |
+| 3 | `search_law` | “phương án sử dụng lao động Điều 44 Bộ luật Lao động 2019” → `139264:44`, điểm 9,2. |
+| 4 | Gemini | Trình bày nghĩa vụ của công ty (Điều 42, 44, 48) và điều kiện hưởng trợ cấp mất việc làm (Điều 47). |
+
+### [t39 · Tìm lại trước khi từ chối câu hỏi về thuế](https://quocngo-vietlabor-rag.static.hf.space/#t39)
+
+> Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu tiền?
+
+3 lượt gọi LLM · 2 lượt gọi công cụ · 8.694 token · 5,1 giây
+
+| Bước | Thành phần | Thao tác và kết quả |
+|---|---|---|
+| 0 | `search_law` | Kết quả đứng đầu là `139264:96`, điểm −8,70. |
+| 1 | Gemini | Chưa tìm thấy căn cứ để trả lời. |
+| 2 | `nudge_research` | Yêu cầu tìm lại bằng truy vấn khác trước khi từ chối. |
+| 3–4 | Gemini → `search_law` | Tìm “thuế thu nhập cá nhân biểu thuế lũy tiến từng phần thu nhập từ kinh doanh tiền lương tiền công”. Kết quả đứng đầu là Điều 104 về thưởng (`139264:104`), điểm −8,8. |
+| 5 | Gemini | “Không tìm thấy căn cứ trong các văn bản được cung cấp.” |
 
 ## Xử lý tiếng Việt
 
