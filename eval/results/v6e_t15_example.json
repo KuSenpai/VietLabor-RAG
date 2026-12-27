@@ -1,0 +1,114 @@
+{
+  "id": "t15",
+  "config": "V6e",
+  "question": "Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tính ít nhất bằng bao nhiêu so với ngày thường?",
+  "query": "Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tính ít nhất bằng bao nhiêu so với ngày thường?",
+  "answer": "Theo quy định đối với người lao động hưởng lương theo sản phẩm (làm khoán sản phẩm) làm thêm giờ vào ban đêm trong ngày nghỉ lễ, tết:\n\n1. Đơn giá tiền lương sản phẩm làm thêm vào ngày nghỉ lễ, tết được tính ít nhất bằng **300%** so với đơn giá tiền lương sản phẩm của ngày làm việc bình thường [152668:55].\n2. Tiền lương làm việc vào ban đêm được cộng thêm ít nhất bằng **30%** so với đơn giá tiền lương sản phẩm của ngày làm việc bình thường [152668:56].\n3. Tiền lương làm thêm giờ vào ban đêm được cộng thêm **20%** đơn giá tiền lương sản phẩm vào ban ngày của ngày nghỉ lễ, tết (đơn giá ban ngày của ngày nghỉ lễ, tết được tính ít nhất bằng **300%** so với đơn giá ngày làm việc bình thường) [152668:57].\n\nTổng cộng mức đơn giá tiền lương được tính ít nhất bằng: 300 + 30 + 20 x 300 / 100 = 390% so với đơn giá tiền lương sản phẩm của ngày làm việc bình thường.\n\nĐáp số: 390 % [152668:57]",
+  "chunks": [
+    "152668:57:k2.a-b",
+    "152668:57:k2.c",
+    "152668:55:k2-3",
+    "139264:98",
+    "152668:56"
+  ],
+  "citations": {
+    "valid": [
+      "152668:55",
+      "152668:56",
+      "152668:57",
+      "152668:57"
+    ],
+    "invalid": [],
+    "refused": false
+  },
+  "warnings": [],
+  "provider": "gemini-3.5-flash-lite",
+  "seconds": {
+    "total": 41.991891499958,
+    "llm": 6.54,
+    "tools": 35.41
+  },
+  "tokens": 14730,
+  "llm_calls": 4,
+  "tool_calls": 3,
+  "trace": [
+    {
+      "step": 0,
+      "kind": "tool",
+      "name": "search_law",
+      "input": "Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tính ít nhất bằng bao nhiêu so với ngày thường?",
+      "output": "['152668:57:k2.a-b', '152668:57:k2.c', '152668:55:k2-3', '139264:98', '152668:56']",
+      "tokens": 0,
+      "seconds": 35.41
+    },
+    {
+      "step": 1,
+      "kind": "llm",
+      "name": "gemini-3.5-flash-lite",
+      "input": "2 messages",
+      "output": "calculate({\"expression\":\"300/100 + 30/100 + 20/100 * 300/100\",\"explanation\":\"Tính tổng đơn giá tiền lương cho thợ làm khoán sản phẩm vào ban đêm trong ngày nghỉ lễ (gồm làm thêm giờ ngày lễ 300%, làm ban đêm 30%, và làm thêm giờ ban đêm 20% đơn giá ban ngày ngày lễ 300%)\"})",
+      "tokens": 3260,
+      "seconds": 1.36
+    },
+    {
+      "step": 2,
+      "kind": "tool",
+      "name": "calculate",
+      "input": {
+        "expression": "300/100 + 30/100 + 20/100 * 300/100",
+        "explanation": "Tính tổng đơn giá tiền lương cho thợ làm khoán sản phẩm vào ban đêm trong ngày nghỉ lễ (gồm làm thêm giờ ngày lễ 300%, làm ban đêm 30%, và làm thêm giờ ban đêm 20% đơn giá ban ngày ngày lễ 300%)"
+      },
+      "output": "{\"result\": 3.9, \"formatted\": \"3,9\"}",
+      "tokens": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": 3,
+      "kind": "llm",
+      "name": "gemini-3.5-flash-lite",
+      "input": "4 messages",
+      "output": "Theo quy định đối với người lao động hưởng lương theo sản phẩm (làm khoán sản phẩm) làm thêm giờ vào ban đêm trong ngày nghỉ lễ, tết:\n\nTiền lương làm thêm giờ vào ban đêm được tính dựa trên công thức gồm [152668:57]:\n1. Đơn giá tiền lương sản phẩm làm thêm vào ngày nghỉ lễ, tết: ít nhất bằng **300%*",
+      "tokens": 3604,
+      "seconds": 1.87
+    },
+    {
+      "step": 4,
+      "kind": "guard",
+      "name": "calculation_retry",
+      "input": "Đáp số không khớp với calculate",
+      "output": "%",
+      "tokens": 0,
+      "seconds": 0
+    },
+    {
+      "step": 5,
+      "kind": "llm",
+      "name": "gemini-3.5-flash-lite",
+      "input": "6 messages",
+      "output": "calculate({\"explanation\":\"Tính tổng đơn giá phần trăm cho thợ làm khoán sản phẩm vào ban đêm trong ngày nghỉ lễ: 300% (làm thêm ngày lễ) + 30% (làm ban đêm) + 20% * 300% (làm thêm ban đêm tính trên đơn giá ban ngày ngày lễ)\",\"expression\":\"300 + 30 + 20 * 300 / 100\"})",
+      "tokens": 3772,
+      "seconds": 1.6
+    },
+    {
+      "step": 6,
+      "kind": "tool",
+      "name": "calculate",
+      "input": {
+        "explanation": "Tính tổng đơn giá phần trăm cho thợ làm khoán sản phẩm vào ban đêm trong ngày nghỉ lễ: 300% (làm thêm ngày lễ) + 30% (làm ban đêm) + 20% * 300% (làm thêm ban đêm tính trên đơn giá ban ngày ngày lễ)",
+        "expression": "300 + 30 + 20 * 300 / 100"
+      },
+      "output": "{\"result\": 390, \"formatted\": \"390\"}",
+      "tokens": 0,
+      "seconds": 0.0
+    },
+    {
+      "step": 7,
+      "kind": "llm",
+      "name": "gemini-3.5-flash-lite",
+      "input": "8 messages",
+      "output": "Theo quy định đối với người lao động hưởng lương theo sản phẩm (làm khoán sản phẩm) làm thêm giờ vào ban đêm trong ngày nghỉ lễ, tết:\n\n1. Đơn giá tiền lương sản phẩm làm thêm vào ngày nghỉ lễ, tết được tính ít nhất bằng **300%** so với đơn giá tiền lương sản phẩm của ngày làm việc bình thường [15266",
+      "tokens": 4094,
+      "seconds": 1.71
+    }
+  ]
+}

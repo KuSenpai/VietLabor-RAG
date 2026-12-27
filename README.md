@@ -13,7 +13,28 @@ Câu hỏi nên thử: *"Công ty bắt tôi đặt cọc 5 triệu mới cho v�
 
 Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn văn bản đã hết hiệu lực, bịa số Điều, và tự nhân sai con số (lương, trợ cấp). Người hỏi lại thường dùng từ đời thường ("bị đuổi việc", "đặt cọc") chứ không dùng thuật ngữ luật ("đơn phương chấm dứt hợp đồng", "biện pháp bảo đảm"). Dự án này đo từng loại lỗi đó và thêm đúng một cơ chế để sửa mỗi loại.
 
-## Kết quả chính
+## V6e · Kiểm tra phép tính và đáp số
+
+Ứng dụng Gradio và `agent.answer()` mặc định dùng **V6e**. Demo tĩnh trên Hugging Face và ba trace minh họa phía dưới vẫn là bản V6d.
+
+**Calculation Guard.** Sau khi viết lại câu hỏi, agent nhận diện một số dạng tính tiền, tỷ lệ phần trăm và ngày phép theo thâm niên. Agent yêu cầu mô hình dùng `calculate` cho phép tính cuối và ghi đáp số kèm đơn vị. Bộ kiểm tra đối chiếu đáp số với kết quả phép tính thành công gần nhất, từ chối biểu thức chỉ chứa hằng số và kiểm tra thêm các tổng phần trăm đơn giản trong lời giải. Nếu chưa khớp và còn đủ bước, agent nhắc tính lại một lần trong giới hạn 6 bước. Sau khi sửa trích dẫn, agent kiểm tra lại. Nếu vẫn không xác minh được, ứng dụng trả cảnh báo và không hiển thị đáp số chưa kiểm chứng.
+
+**Kiểm tra thực tế với t15.** Trong lần thử đầu, mô hình nhập `300 + 30 + 20`, khác phép tính nó mô tả. Sau khi bổ sung quy tắc kiểm tra tỷ lệ, [lượt chạy V6e đã lưu](eval/results/v6e_t15_example.json) cho kết quả công cụ ban đầu là `3,9` trong khi câu trả lời dùng phần trăm. Guard yêu cầu tính lại. Công cụ nhận `300 + 30 + 20 * 300 / 100` và trả `390`, khớp đáp án chuẩn **390%**. Đây là một lần kiểm tra trên câu đã dùng để phát triển, chưa có kết quả V6e trên toàn bộ 63 câu.
+
+### Cách chấm đáp số từ V6e
+
+28 câu có đáp số trong bốn bộ dữ liệu được gắn `expected_unit`. Với năm câu hỏi về khung phạt, `expected_upper` quy định thêm cận trên. Bộ chấm ưu tiên kết luận, chuẩn hóa số tiền, bỏ mã trích dẫn và xét vế kết quả của phép tính. Câu có nhiều trường hợp có thể chỉ rõ điều kiện cần chấm bằng `expected_condition`. Câu từ chối không được tính là đúng đáp số.
+
+| Câu trả lời đã lưu | Test theo cách mới | Holdout theo cách mới | Tổng theo cách mới | Tổng theo cách cũ |
+|---|---:|---:|---:|---:|
+| V5 | 8/12 | 7/9 | 15/21 | 15/21 |
+| V6d | 10/12 | 9/9 | 19/21 | 20/21 |
+
+Nguồn chấm lại từ các tệp [test](eval/results/rag_test_metrics_v6e.json) và [holdout](eval/results/rag_holdout_metrics_v6e.json). V6d mất một điểm ở t31 vì “12 ngày” chỉ nằm trong ví dụ đặt trong ngoặc. Bảng lịch sử bên dưới giữ cách chấm cũ để đối chiếu với demo.
+
+**Giới hạn.** Guard chưa xác minh được việc chọn công thức pháp lý hoặc dữ kiện đầu vào. Nhận diện ý định và trích đáp số dựa trên mẫu tiếng Việt, có thể bỏ sót cách diễn đạt khác, đặc biệt khi có nhiều kết quả cùng đơn vị. Với câu nhiều ý như t35, bộ chấm chỉ kiểm tra đáp số mục tiêu đã gắn nhãn.
+
+## Kết quả V4–V6d theo cách chấm lịch sử
 
 **Retrieval trên Zalo AI Legal Text Retrieval** (788 câu, 61.425 Điều; 95% bootstrap CI):
 
@@ -70,10 +91,14 @@ flowchart LR
     T --> A
     A -- muốn từ chối, mới tìm 1 lần --> N[Nhắc tìm lại bằng từ khác]
     N --> A
-    A -- trả lời --> C{Kiểm tra trích dẫn bằng code}
+    A -- trả lời --> G{Calculation Guard}
+    G -- cần tính lại và còn bước --> A
+    G -- chuyển sang kiểm tra nguồn --> C{Kiểm tra trích dẫn bằng code}
     C -- sai --> R[Bắt sửa 1 lần, còn sai thì xoá]
-    C -- đúng --> OUT[Câu trả lời + trích dẫn + trace]
-    R --> OUT
+    C -- đúng --> F{Kiểm tra lại đáp số}
+    R --> F
+    F -- đạt hoặc không cần tính --> OUT[Câu trả lời + trích dẫn + trace]
+    F -- không khớp --> W[Cảnh báo và từ chối đáp số]
 ```
 
 - **Agent tự viết** (`src/agent.py`, khoảng 320 dòng, không dùng framework): vòng lặp tool-calling qua API OpenAI-compatible, nên đổi Gemini ↔ Groq chỉ là đổi URL.
@@ -180,7 +205,7 @@ Các bảng tóm tắt [nhật ký chạy V6d](eval/results/rag_test_V6d.jsonl) 
 **Không phải lỗi của câu trả lời nhưng ảnh hưởng tới số đo:**
 - **Đáp án chuẩn sai:** d11 thiếu quy tắc gấp đôi. Đã sửa, bản cũ giữ trong `superseded` kèm lý do.
 - **Metric chấm sai:**
-  - t31 trả lời đúng nhưng không ghi con số 12.
+  - Ở t31, cách chấm cũ tính cả số nêu trong ví dụ mà chưa xét kết luận.
   - h18 (V6b-nr) từ chối bằng câu chữ khác mẫu nên không được tính là từ chối.
 - **Kết quả dao động giữa các lần chạy:** t42 sai ở lần chạy V6c (chỉ nêu quy tắc, không tính ra 14 ngày), nhưng 2 lần chạy lại đều đúng. Chênh lệch ±1 câu giữa hai cấu hình là nhiễu.
 - **Lỗi trong tool, phát hiện khi phân tích:** `get_article` từng bỏ mọi dòng trùng trong một Điều, nên mất dòng lặp hợp lệ như "a) Phạt cảnh cáo;" ở từng khoản. Đã sửa và thêm test.
@@ -229,7 +254,7 @@ Mở http://127.0.0.1:7860. Chỉ chạy `.\.venv\Scripts\python.exe src\ingest.
 
 ### Kiểm thử và chấm lại ngoại tuyến
 
-Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key. Bộ test có 34 ca, bao gồm khởi tạo cache, lỗi tóm tắt, kiểm tra trích dẫn và phân biệt hai chỉ số Hit.
+Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key. Bộ test có 45 ca, bao gồm khởi tạo cache, lỗi tóm tắt, kiểm tra trích dẫn và phân biệt hai chỉ số Hit.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q
@@ -237,7 +262,16 @@ Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key.
 .\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d --cached-only
 ```
 
-`--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
+`--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics_v6e.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
+
+### Chạy đánh giá V6e với API
+
+Hai lệnh sau dùng quota cho các câu V6e chưa có kết quả. Các cấu hình V5 và V6d dùng lại dữ liệu đã lưu. Tệp ví dụ t15 độc lập với bộ chạy đầy đủ.
+
+```powershell
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d,V6e
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d,V6e
+```
 
 ## Dữ liệu và license
 

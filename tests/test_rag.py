@@ -91,3 +91,45 @@ def test_first_five_vs_all():
     q = {"id": "q", "type": "test", "answerable": True, "gold": [{"doc_id": "1", "dieu": 6}]}
     m, = per_question([row], [q])
     assert m["hit"] and not m["hit@5"]
+
+
+def test_final_number_and_unit():
+    from numeric import number_correct
+    q = {"expected_number": 390, "expected_unit": "%"}
+    assert number_correct("300% + 30% + 60% = **390%** [1:2:3].", q)
+    for bad in ["390% là số tạm tính. Kết luận: 320%", "390% + 10% = 400%", "Đáp số: 390 ngày",
+                "Tổng cộng 390", "390,5%", "390% rồi tính tiếp. Đáp số: chưa rõ", "[390:1]"]:
+        assert not number_correct(bad, q)
+    assert number_correct("Đáp số: 8,5 triệu đồng", {"expected_unit": "đồng", "expected_number": 8500000})
+
+
+def test_both_endpoints_required():
+    from numeric import number_correct
+    q = {"expected_unit": "đồng", "expected_number": 40000000, "expected_upper": 50000000}
+    assert number_correct("Từ **40.000.000 đồng đến 50.000.000 đồng**.", q)
+    assert number_correct("40–50 triệu đồng", q)
+    assert not number_correct("40.000.000 đồng", q)
+    assert not number_correct("Từ 40 triệu đến 60 triệu đồng", q)
+
+
+def test_calculation_intent():
+    from numeric import calculation_unit
+    assert calculation_unit("Đơn giá ngày lễ bằng bao nhiêu so với ngày thường?") == "%"
+    assert calculation_unit("Lương 5 triệu đồng, làm thêm được bao nhiêu?") == "đồng"
+    assert calculation_unit("Thời gian làm thêm tối đa bao nhiêu giờ một tháng?") is None
+
+def test_saved_numeric_labels_and_guard_example():
+    import json
+    from eval_rag import FILES, ROOT
+    from numeric import number_correct, calculation_issue
+    labels = {}
+    for path in FILES.values():
+        for q in map(json.loads, path.read_text(encoding="utf8").splitlines()):
+            if q.get("expected_number") is not None:
+                assert q["expected_unit"]
+                labels[q["id"]] = q
+    r = json.loads((ROOT / "eval/results/v6e_t15_example.json").read_text(encoding="utf8"))
+    assert number_correct(r["answer"], labels["t15"])
+    values = [json.loads(s["output"])["result"] for s in r["trace"] if s["name"] == "calculate"]
+    assert calculation_issue(r["answer"], "%", values) is None
+    assert not number_correct("Trợ cấp 12 ngày chỉ là ví dụ. Đáp số: 12 tháng", labels["t31"])

@@ -195,3 +195,61 @@ def test_summary_failure_preserves_history_and_answer():
     _fake(["Câu ba?", "A3 [139264:98].", "summary1", "summary2"])
     s.ask("Câu ba?")
     assert s.summary == "summary2" and len(s.turns) == 1
+
+
+def test_guard_retries_missing_total():
+    _fake(["Có 300%, 30% và 20% [139264:98].",
+           {"role": "assistant", "tool_calls": [_tc("sum", "calculate", {"expression":"300+30+0.2*300"})]},
+           "Đáp số: 390% [139264:98:1]."])
+    r = agent.answer("Mức lương này bằng bao nhiêu so với ngày thường?")
+    assert r["answer"].startswith("Đáp số: 390%")
+    assert r["llm_calls"] == 3 and r["tool_calls"] == 2
+    assert [s["name"] for s in r["trace"] if s["kind"] == "guard"] == ["calculation_retry"]
+
+
+def test_guard_rejects_wrong_total_after_retry():
+    seen = _fake([{"role": "assistant", "tool_calls": [_tc("a", "calculate", {"expression":"50000*8"})]},
+                  "Đáp số: 300.000 đồng [139264:98].", "Đáp số: 400.000 ngày [139264:98]."])
+    r = agent.answer("Lương giờ 50.000 đồng, làm 8 giờ được bao nhiêu?")
+    assert len(seen) == 3 and r["warnings"] and r["citations"]["refused"]
+    assert "400.000" not in r["answer"]
+
+
+def test_guard_checks_repaired_answer():
+    _fake([{"role": "assistant", "tool_calls": [_tc("a", "calculate", {"expression":"12+3"})]},
+           "15 ngày [139264:99].", "Đáp số: 14 ngày [139264:98]."])
+    r = agent.answer("Làm việc 15 năm thì được nghỉ phép năm bao nhiêu ngày?")
+    assert r["citations"]["refused"] and r["warnings"]
+
+
+def test_guard_skips_refusal_and_legacy_config():
+    refusal = "Không tìm thấy căn cứ trong các văn bản được cung cấp."
+    _fake([refusal, refusal])
+    q = "Lương 10 triệu đồng phải đóng thuế bao nhiêu?"
+    assert agent.answer(q)["llm_calls"] == 2
+    _fake(["Cần thêm thông tin."])
+    assert agent.answer(q, calculation_guard=False)["llm_calls"] == 1
+
+
+def test_percent_formula_mismatch_triggers_retry():
+    def calc(expression):
+        return {"role": "assistant", "tool_calls": [_tc("c", "calculate", {"expression": expression})]}
+    _fake([calc("200+25+10"), "200% + 25% + (10% × 200%) = 235% [139264:98].",
+           calc("200+25+0.1*200"), "Đáp số: 245% [139264:98]."])
+    r = agent.answer("Đơn giá này bằng bao nhiêu so với ngày thường?")
+    assert r["answer"].startswith("Đáp số: 245%") and not r["warnings"]
+    assert sum(s["name"] == "calculation_retry" for s in r["trace"]) == 1
+
+
+def test_guard_rejects_literal():
+    _fake([{"role": "assistant", "tool_calls": [_tc("x", "calculate", {"expression": "999"})]},
+           "999% [139264:98].", "999% [139264:98]."])
+    r = agent.answer("Mức lương bằng bao nhiêu so với ngày thường?")
+    assert r["citations"]["refused"] and r["warnings"]
+
+
+def test_guard_last_call_only():
+    _fake([{"role": "assistant", "tool_calls": [_tc("a", "calculate", {"expression": "2*100"}),
+                                               _tc("b", "calculate", {"expression": "2*120"})]},
+           "200% [139264:98].", "200% [139264:98]."])
+    assert agent.answer("Mức lương bằng bao nhiêu so với ngày thường?")["citations"]["refused"]

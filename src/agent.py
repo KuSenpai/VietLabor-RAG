@@ -1,4 +1,4 @@
-"""Agent (V6): vòng lặp tool-calling tự viết trên retriever V5.
+"""Agent (V6e): vòng lặp tool-calling tự viết trên retriever V5.
 
   câu hỏi -> [viết lại nếu không dấu / thành câu độc lập nếu có lịch sử] -> search_law(câu hỏi)
           -> điểm rerank top-1 < REFUSE_BELOW: từ chối bằng code, không gọi LLM
@@ -18,6 +18,7 @@ import sys
 import time
 
 import llm
+from numeric import calculation_issue, calculation_unit
 import rag
 
 MAX_STEPS = 6
@@ -76,7 +77,7 @@ _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, as
         ast.USub: operator.neg, ast.UAdd: operator.pos}
 
 
-def calculate(expression: str, explanation: str = "") -> dict:
+def calculate(expression: str, explanation: str = "", *, require_operation: bool = False) -> dict:
     """Đi cây AST, chỉ cho số và + - * / (không eval: chuỗi do LLM sinh)."""
     def ev(n):
         if isinstance(n, ast.Constant) and type(n.value) in (int, float):
@@ -86,7 +87,10 @@ def calculate(expression: str, explanation: str = "") -> dict:
         if isinstance(n, ast.UnaryOp) and type(n.op) in _OPS:
             return _OPS[type(n.op)](ev(n.operand))
         raise ValueError("chỉ cho phép số, + - * /, ngoặc; thập phân dùng dấu chấm, không dùng dấu phân cách nghìn")
-    x = ev(ast.parse(expression.replace("×", "*").replace("÷", "/"), mode="eval").body)
+    node = ast.parse(expression.replace("×", "*").replace("÷", "/"), mode="eval").body
+    if require_operation and not any(isinstance(n, ast.BinOp) for n in ast.walk(node)):
+        raise ValueError("Cần biểu thức tính, không chỉ một hằng số.")
+    x = ev(node)
     x = round(x, 6)
     x = int(x) if x == int(x) else x
     return {"result": x, "formatted": f"{x:,}".replace(",", "_").replace(".", ",").replace("_", ".")}
@@ -190,7 +194,7 @@ def _drop_invalid(text: str, invalid: list[str]) -> str:
 
 
 def answer(question: str, history: list[dict] | None = None, trace_path=None, hard_refuse: bool = False,
-           rerank_n: int | None = None) -> dict:
+           rerank_n: int | None = None, calculation_guard: bool = True) -> dict:
     """hard_refuse=True: cấu hình V6 (từ chối bằng code khi điểm thấp). False (V6b): điểm thấp không chặn;
     model muốn từ chối mà chưa tìm thêm lần nào thì bị yêu cầu tìm lại 1 lần."""
     rerank_n = RERANK_N if rerank_n is None else rerank_n
@@ -229,6 +233,9 @@ def answer(question: str, history: list[dict] | None = None, trace_path=None, ha
     elif rag.needs_rewrite(question):
         query = simple(rag.REWRITE.format(q=question))
 
+    unit = calculation_unit(query) if calculation_guard else None
+    calculated = []
+    nudged = False
     t1 = time.perf_counter()
     hits = rag.search(query, k=5, rerank_n=rerank_n)
     log("tool", "search_law", query, [h["chunk_id"] for h in hits], time.perf_counter() - t1)
@@ -238,6 +245,15 @@ def answer(question: str, history: list[dict] | None = None, trace_path=None, ha
     else:
         msgs = [{"role": "system", "content": SYSTEM}, *(history or []),
                 {"role": "user", "content": f"Kết quả search_law(\"{query}\"):\n\n{_fmt(hits, seen)}\n\nCâu hỏi: {question}"}]
+        if unit:
+            msgs[0]["content"] += (f"\nNếu đủ căn cứ, gọi calculate lần cuối cho đáp số chính theo đơn vị {unit}. "
+                                   f"Kết thúc bằng dòng 'Đáp số: <số> {unit}' kèm trích dẫn. "
+                                   "Không truyền hằng số thay phép tính.")
+            if unit == "%":
+                msgs[0]["content"] += (
+                    "\nDùng điểm phần trăm. Nếu một khoản là a% của mức b%, bắt buộc nhập "
+                    "a/100*b vào biểu thức calculate, không cộng trực tiếp a. "
+                    "Viết phép tính phần trăm đầy đủ trong lời giải, khớp với biểu thức đã gọi.")
         for step in range(MAX_STEPS):
             r = call(msgs, tools=TOOLS, tool_choice="none" if step == MAX_STEPS - 1 else None)
             msgs.append(r["message"])
@@ -246,16 +262,32 @@ def answer(question: str, history: list[dict] | None = None, trace_path=None, ha
                 break
             if not tool_calls:
                 searched = sum(s["name"] == "search_law" for s in trace)
-                if not hard_refuse and searched < 2 and rag.REFUSAL.lower() in r["text"].lower():
+                if (not hard_refuse and searched < 2 and rag.REFUSAL.lower() in r["text"].lower()
+                        and not any(s["name"] == "nudge_research" for s in trace)):
                     msgs.append({"role": "user", "content": NUDGE})
                     log("guard", "nudge_research", f"điểm top-1 {hits[0]['score']:.2f}", NUDGE, 0)
+                    continue
+                issue = calculation_issue(r["text"], unit, calculated)
+                if (issue and not nudged and step + 2 < MAX_STEPS
+                        and rag.REFUSAL.lower() not in r["text"].lower()):
+                    nudged = True
+                    log("guard", "calculation_retry", issue, unit, 0)
+                    msgs.append({"role": "user", "content": (
+                        f"{issue}. Nếu đủ dữ kiện, gọi calculate để tính tổng cuối cùng theo {unit}, "
+                        "dùng đúng cơ sở cho từng thành phần. Sau đó viết lại kèm căn cứ và "
+                        f"kết thúc bằng 'Đáp số: <số> {unit}'. Không tự đặt dữ kiện.")})
                     continue
                 break
             for tc in tool_calls:
                 t1, name = time.perf_counter(), tc["function"]["name"]
                 try:
                     args = json.loads(tc["function"]["arguments"] or "{}")
-                    out = run_tool(name, args, seen, rerank_n)
+                    if name == "calculate" and unit:
+                        result = calculate(args["expression"], require_operation=True)
+                        calculated.append(result["result"])
+                        out = json.dumps(result, ensure_ascii=False)
+                    else:
+                        out = run_tool(name, args, seen, rerank_n)
                 except Exception as e:  # tham số sai, biểu thức lỗi...: trả lỗi để model tự sửa
                     args, out = tc["function"]["arguments"], f"Lỗi: {e}"
                 log("tool", name, args, out, time.perf_counter() - t1)
@@ -273,6 +305,13 @@ def answer(question: str, history: list[dict] | None = None, trace_path=None, ha
                 text = _drop_invalid(text, cit["invalid"])
 
     cit = rag.check_citations(text, list(seen.values()))
+    if unit and not cit["refused"]:
+        issue = calculation_issue(text, unit, calculated)
+        if issue:
+            log("guard", "calculation_unverified", issue, unit, 0)
+            warnings.append(f"{issue}. Chưa xác minh được kết quả tính toán.")
+            text = f"{rag.REFUSAL} để xác nhận đáp số. Vui lòng kiểm tra lại dữ kiện và công thức."
+            cit = rag.check_citations(text, list(seen.values()))
     expired = rag._expired()
     for doc in dict.fromkeys(v.split(":")[0] for v in cit["valid"]):
         if doc in expired:

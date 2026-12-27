@@ -125,8 +125,9 @@ video{width:100%;border-radius:12px;border:1px solid var(--line)}
 def results():
     """Dùng cùng dữ liệu và cách chấm với CLI, không gọi API."""
     samples, rows = {}, []
+    # Demo V6d giữ thước đo lịch sử để khớp bảng đã công bố.
     fields = [("hit@5", "Hit@5"), ("hit", "Hit toàn bộ"), ("false_refuse", "Từ chối nhầm"),
-              ("num_ok", "Đáp số đúng"), ("refuse_ok", "Từ chối đúng câu ngoài phạm vi")]
+              ("number_present", "Đáp số đúng"), ("refuse_ok", "Từ chối đúng câu ngoài phạm vi")]
     for ds in ("test", "holdout"):
         scores = {}
         for cfg in ("V5", VERSION):
