@@ -10,20 +10,22 @@ from pathlib import Path
 
 import agent
 import eval_rag
+from audit_guard import audit
 
-VERSION = "V6d"
+VERSION = "V6e"
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "static_space"
-# Câu chọn tay, mỗi câu minh hoạ một khả năng; đã đối chiếu từng câu với đáp án chuẩn (reports/week5.md).
-SAMPLES = [("holdout", "h01", "Câu hỏi đời thường: tìm lại bằng thuật ngữ luật"),
+# Mẫu từ đúng lượt benchmark, bao gồm t15 để kiểm tra phép tính phần trăm.
+SAMPLES = [("test", "t15", "Lương theo sản phẩm và phép tính phần trăm"),
+           ("holdout", "h01", "Đặt cọc trước khi đi làm"),
            ("test", "t23", "Đi làm muộn và quy định về phạt tiền"),
            ("holdout", "h14", "Tình huống: thời hạn thanh toán khi nghỉ việc"),
-           ("test", "t27", "Nhiều bước: tách thành 3 lượt tìm"),
+           ("test", "t27", "Tái cơ cấu và trợ cấp mất việc làm"),
            ("test", "t36", "Tính toán: ghép 2 văn bản, áp mức trần"),
            ("holdout", "h07", "Tính tiền phép năm chưa nghỉ khi thôi việc"),
            ("test", "t42", "Câu hỏi không dấu về số ngày nghỉ phép theo thâm niên"),
-           ("test", "t39", "Ngoài phạm vi: tìm lại 1 lần rồi từ chối")]
+           ("test", "t39", "Câu hỏi ngoài phạm vi về thuế thu nhập cá nhân")]
 KIND = {"tool": "tool", "llm": "LLM", "guard": "guard"}
 
 
@@ -90,10 +92,11 @@ def sample(n: int, ds: str, qid: str, caption: str, r: dict) -> str:
     srcs = "".join(article(qid, a) for a in arts)
     stats = (f'{r["seconds"]["total"]:.1f} giây · {r["llm_calls"]} lượt gọi LLM · {r["tool_calls"]} lượt gọi tool · '
              f'{r["tokens"]:,} token · {html.escape(r["provider"])}').replace(",", ".")
+    warnings = "".join(f'<p class="note">{html.escape(w)}</p>' for w in r["warnings"])
     return f"""<section class="card" id="{qid}">
 <div class="cap"><span class="n">{n}</span>{html.escape(caption)}<span class="src">{ds} {qid}</span></div>
 <p class="q">{html.escape(r["question"])}</p>
-<div class="a">{md(r["answer"]).replace("{q}", qid)}</div>
+<div class="a">{md(r["answer"]).replace("{q}", qid)}</div>{warnings}
 {f'<div class="srcs"><h3>Căn cứ <small>bấm để xem nguyên văn</small></h3>{srcs}</div>' if srcs else ''}
 <details class="tr"><summary>Agent đã làm gì <small>{stats}</small></summary>{trace(r)}</details>
 </section>"""
@@ -125,12 +128,11 @@ video{width:100%;border-radius:12px;border:1px solid var(--line)}
 def results():
     """Dùng cùng dữ liệu và cách chấm với CLI, không gọi API."""
     samples, rows = {}, []
-    # Demo V6d giữ thước đo lịch sử để khớp bảng đã công bố.
     fields = [("hit@5", "Hit@5"), ("hit", "Hit toàn bộ"), ("false_refuse", "Từ chối nhầm"),
-              ("number_present", "Đáp số đúng"), ("refuse_ok", "Từ chối đúng câu ngoài phạm vi")]
+              ("num_ok", "Đáp số đúng"), ("refuse_ok", "Từ chối đúng câu ngoài phạm vi")]
     for ds in ("test", "holdout"):
         scores = {}
-        for cfg in ("V5", VERSION):
+        for cfg in ("V6d", VERSION):
             answers, questions = eval_rag.run(ds, cfg, cached_only=True)
             scores[cfg] = eval_rag.per_question(answers, questions)
             if cfg == VERSION:
@@ -151,6 +153,10 @@ def main() -> None:
     res, table = results()
     cards = "\n".join(sample(i + 1, ds, q, cap, res[ds][q]) for i, (ds, q, cap) in enumerate(SAMPLES))
     nav = "".join(f'<li><a href="#{q}">{html.escape(res[ds][q]["question"][:90])}</a></li>' for ds, q, _ in SAMPLES)
+    cases = audit("test") + audit("holdout")
+    active = sum(bool(c["unit"]) for c in cases)
+    retries = sum(bool(c["retry"]) for c in cases)
+    blocked = sum(bool(c["blocked"]) and c["answerable"] for c in cases)
     video = ('<h2>Video demo</h2><video controls preload="metadata" src="demo.mp4"></video>'
              if (OUT / "demo.mp4").exists() else "")
     page = f"""<!DOCTYPE html>
@@ -159,15 +165,20 @@ def main() -> None:
 <h1>VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn</h1>
 <p class="lead">Agentic RAG trên 9 văn bản (Bộ luật Lao động 2019, Luật BHXH 2024, Luật Việc làm 2025, nghị định hướng dẫn và xử phạt),
 cập nhật đến 21/12/2026. Mọi câu trả lời phải dẫn tới Điều/khoản cụ thể; trích dẫn được kiểm tra bằng code.</p>
-<p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình {VERSION}, máy local có GPU),
+<p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình {VERSION}, có xếp hạng lại kết quả),
 không gọi mô hình khi bạn mở trang. Thông tin tham khảo, không thay thế tư vấn pháp lý.</p>
 {video}
 <h2>Kết quả đo</h2>
-<p>Trên hai bộ câu hỏi, {VERSION} trả lời đúng 20/21 câu có đáp số và không từ chối nhầm câu nào trong 54 câu có căn cứ.
-V5 trả lời đúng 15/21 câu có đáp số và từ chối nhầm 7/54 câu. Trên bộ test, {VERSION} dùng trung bình 5.234 token/câu, V5 dùng 2.131.</p>
+<p>So sánh 44 câu test và 19 câu holdout bằng cùng bộ chấm. Với câu có đáp số, bộ chấm kiểm tra kết luận và đơn vị, kể cả hai cận khi câu hỏi yêu cầu khung phạt.</p>
+<p class="note"><strong>Calculation Guard</strong> nhận diện {active} câu cần tính, yêu cầu tính lại ở {retries} câu
+và chặn đáp số của {blocked} câu có căn cứ. Trong 13 câu nhận diện, 11 câu có đáp án đều đạt điểm số, còn 2 câu ngoài phạm vi được từ chối do thiếu căn cứ. Xem <a href="#t15">phép tính t15</a> và
+<a href="https://github.com/KuSenpai/VietLabor-RAG#readme">báo cáo trên GitHub</a>.</p>
+<p>Hai phiên bản đều trả lời 54/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi.
+Bộ chấm tự động ghi nhận <strong>17/21 đáp số đúng ở V6e và 19/21 ở V6d</strong>.
+V6e làm đúng t15. Ở t44, h08 và <a href="#h14">h14</a>, bộ chấm bỏ sót đáp số trong phần giải thích hoặc lấy nhầm con số khác. Cả ba câu đều nằm ngoài nhóm Guard nhận diện.</p>
 <p>Hit@5 đo tỷ lệ câu tìm thấy Điều phù hợp trong 5 đoạn đầu. Hit toàn bộ tính cả các đoạn agent đọc thêm.
 Cả hai chỉ số chỉ xét câu có đáp án.</p>
-<div style="overflow-x:auto"><table><thead><tr><th>Bộ câu</th><th>Chỉ số</th><th class="num">RAG một lượt (V5)</th><th class="num">Agent ({VERSION})</th></tr></thead><tbody>
+<div style="overflow-x:auto"><table><thead><tr><th>Bộ câu</th><th>Chỉ số</th><th class="num">Agent (V6d)</th><th class="num">Agent ({VERSION})</th></tr></thead><tbody>
 {table}
 </tbody></table></div>
 <h2>Cách hoạt động</h2>
@@ -175,14 +186,16 @@ Cả hai chỉ số chỉ xét câu có đáp án.</p>
 <li><strong>Agent tự viết</strong> (không framework), tối đa 6 bước, 4 tool: <code>search_law</code>, <code>get_article</code>,
 <code>check_validity</code>, <code>calculate</code> (phép tính bằng code, không để LLM tự nhân).</li>
 <li><strong>Kiểm tra trích dẫn:</strong> nếu Điều, khoản hoặc điểm được dẫn thiếu trong các đoạn đã đọc thì bắt model sửa 1 lần, còn sai thì xoá.</li>
-<li><strong>Từ chối:</strong> trước khi nói "không tìm thấy", agent phải tìm lại ít nhất 1 lần bằng từ khác.</li>
+<li><strong>Kiểm tra phép tính.</strong> Agent so đáp số và đơn vị với kết quả công cụ. Nếu sau bước kiểm tra vẫn không xác minh được, agent ẩn đáp số và hiển thị cảnh báo.</li>
+<li><strong>Tìm lại.</strong> Khi thiếu căn cứ, agent được nhắc thử truy vấn khác trước khi từ chối.</li>
 <li><strong>Dự phòng:</strong> Gemini (gemini-3.5-flash-lite) hết lượt thì chuyển sang Groq (qwen3.8-27b).</li></ul>
 <h2>{len(SAMPLES)} câu mẫu</h2><nav><ol>{nav}</ol></nav>
 {cards}
 <h2>Hạn chế đã biết</h2>
-<ul><li>{VERSION} vẫn tính sai câu t15 về tiền lương khoán sản phẩm vào ban đêm trong ngày lễ. Tìm đúng Điều luật chưa bảo đảm tính đúng kết quả.</li>
+<ul><li>Đáp số khớp với công cụ vẫn có thể sai nếu mô hình chọn sai công thức hoặc dữ kiện. Câu t15 đã được dùng để phát triển Guard.</li>
+<li>Chưa có lượt chặn nào trong benchmark này để đánh giá độ tin cậy của bước chặn. Việc tìm đúng Điều và tính đúng số chưa bảo đảm câu trả lời đầy đủ.</li>
 <li>Bộ câu đánh giá nhỏ (63 câu test + holdout) và do người phát triển soạn, chưa phải câu hỏi của người dùng thật.</li>
-<li>Corpus chỉ gồm 9 văn bản; câu hỏi ngoài phạm vi (thuế, đất đai, BHYT…) sẽ bị từ chối.</li></ul>
+<li>Kho dữ liệu gồm 9 văn bản, chưa bao quát các lĩnh vực như thuế, đất đai và BHYT.</li></ul>
 </main><script>
 // bấm mã trích dẫn -> mở khối nguyên văn Điều tương ứng
 const openTarget = () => {{ const d = document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") d.open = true; }};

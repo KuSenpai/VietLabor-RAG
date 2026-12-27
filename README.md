@@ -1,6 +1,6 @@
 # VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
 
-**Demo V6d (8 câu mẫu và các bước tra cứu đã lưu):** https://huggingface.co/spaces/quocngo/VietLabor-RAG
+**Demo V6e (9 câu mẫu và các bước tra cứu đã lưu):** https://huggingface.co/spaces/quocngo/VietLabor-RAG
 Video demo: xem trên trang Space (đang cập nhật).
 
 Agentic RAG trả lời câu hỏi về Bộ luật Lao động, BHXH, bảo hiểm thất nghiệp và xử phạt. Mỗi ý trong câu trả lời phải dẫn tới Điều/khoản cụ thể, và trích dẫn được kiểm tra bằng code. Toàn bộ chạy với chi phí 0 đồng: model mã nguồn mở chạy local và API gói miễn phí.
@@ -15,11 +15,43 @@ Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn
 
 ## V6e · Kiểm tra phép tính và đáp số
 
-Ứng dụng Gradio và `agent.answer()` mặc định dùng **V6e**. Demo tĩnh trên Hugging Face và ba trace minh họa phía dưới vẫn là bản V6d.
+Ứng dụng Gradio và `agent.answer()` mặc định dùng **V6e**. Demo tĩnh và ba trace bên dưới lấy từ lượt chạy đủ 63 câu của V6e.
 
 **Calculation Guard.** Sau khi viết lại câu hỏi, agent nhận diện một số dạng tính tiền, tỷ lệ phần trăm và ngày phép theo thâm niên. Agent yêu cầu mô hình dùng `calculate` cho phép tính cuối và ghi đáp số kèm đơn vị. Bộ kiểm tra đối chiếu đáp số với kết quả phép tính thành công gần nhất, từ chối biểu thức chỉ chứa hằng số và kiểm tra thêm các tổng phần trăm đơn giản trong lời giải. Nếu chưa khớp và còn đủ bước, agent nhắc tính lại một lần trong giới hạn 6 bước. Sau khi sửa trích dẫn, agent kiểm tra lại. Nếu vẫn không xác minh được, ứng dụng trả cảnh báo và không hiển thị đáp số chưa kiểm chứng.
 
-**Kiểm tra thực tế với t15.** Trong lần thử đầu, mô hình nhập `300 + 30 + 20`, khác phép tính nó mô tả. Sau khi bổ sung quy tắc kiểm tra tỷ lệ, [lượt chạy V6e đã lưu](eval/results/v6e_t15_example.json) cho kết quả công cụ ban đầu là `3,9` trong khi câu trả lời dùng phần trăm. Guard yêu cầu tính lại. Công cụ nhận `300 + 30 + 20 * 300 / 100` và trả `390`, khớp đáp án chuẩn **390%**. Đây là một lần kiểm tra trên câu đã dùng để phát triển, chưa có kết quả V6e trên toàn bộ 63 câu.
+**Kiểm tra thực tế với t15.** Trong lần thử đầu, mô hình nhập `300 + 30 + 20`, khác phép tính nó mô tả. Sau khi bổ sung quy tắc kiểm tra tỷ lệ, [lượt chạy V6e đã lưu](eval/results/v6e_t15_example.json) cho kết quả công cụ ban đầu là `3,9` trong khi câu trả lời dùng phần trăm. Guard yêu cầu tính lại. Công cụ nhận `300 + 30 + 20 * 300 / 100` và trả `390`, khớp đáp án chuẩn **390%**. Đây là lần thử trong quá trình phát triển. Trong [lượt benchmark chính](https://quocngo-vietlabor-rag.static.hf.space/#t15), agent tính ra 390% ngay lần đầu. Câu này đã được dùng để phát triển Guard.
+
+### Benchmark V6e trên 63 câu
+
+**Không ghi nhận từ chối nhầm.** Cả hai bản trả lời 54/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi. V6e đạt **17/21** theo bộ chấm đáp số tự động, so với **19/21** của V6d. Ba câu V6e mất điểm đều chứa đáp số chuẩn nhưng bộ chấm không nhận ra. Không điều chỉnh điểm sau khi xem kết quả.
+
+Chạy mới [44 câu test](eval/results/rag_test_V6e.jsonl) và [19 câu holdout](eval/results/rag_holdout_V6e.jsonl) bằng mã nguồn tại [b417605](https://github.com/KuSenpai/VietLabor-RAG/commit/b417605c85047f9e9e2e7d6b2b39103696fa273f), có rerank. Chấm lại [test V6d](eval/results/rag_test_V6d.jsonl) và [holdout V6d](eval/results/rag_holdout_V6d.jsonl) đã lưu bằng đúng bộ chấm V6e. Không dùng lượt chạy riêng t15 để thay thế câu trong benchmark.
+
+| Chỉ số | Test V6d | Test V6e | Holdout V6d | Holdout V6e |
+|---|---:|---:|---:|---:|
+| Hit@5 | 35/39 | 35/39 | 12/15 | 12/15 |
+| Hit toàn bộ | 39/39 | 39/39 | 15/15 | 15/15 |
+| Từ chối nhầm | 0/39 | 0/39 | 0/15 | 0/15 |
+| Từ chối đúng | 5/5 | 5/5 | 4/4 | 4/4 |
+| Đáp số đúng theo bộ chấm | 10/12 | 10/12 | 9/9 | 7/9 |
+| Token/câu | 5.234 | 5.551 | 5.815 | 5.662 |
+| Lượt gọi LLM/câu | 1,68 | 1,73 | 1,89 | 1,84 |
+| Thời gian p50 / p95 (giây) | 6,0 / 14,3 | 2,7 / 21,7 | 5,8 / 22,0 | 3,6 / 22,0 |
+
+**Kiểm tra Calculation Guard.** [Script đối chiếu](src/audit_guard.py) áp dụng lại bộ nhận diện trên truy vấn đã viết lại và đọc các sự kiện trong trace. Guard nhận diện 13 câu. Trong đó, 11 câu có đáp án (t15, t32–t36, t42, h04–h07) đều có đáp số đúng theo bộ chấm. Hai câu còn lại (t39, h16) nằm ngoài phạm vi và được từ chối do thiếu căn cứ. Không có sự kiện `calculation_retry` hay `calculation_unverified`. Lượt chạy này chưa đo được tỷ lệ từ chối nhầm khi nhánh chặn thực sự kích hoạt.
+
+**Đối chiếu các câu đổi điểm**
+
+| Câu | V6d → V6e | Kiểm tra câu trả lời V6e |
+|---|---|---|
+| t15 | Sai → đúng | Công cụ trả 390 ngay lần đầu, câu trả lời ghi 390%. |
+| t44 | Đúng → sai | Câu trả lời ghi tổng 07 tháng, bộ chấm lấy 01 tháng tăng thêm trong ngoặc. |
+| h08 | Đúng → sai | Câu trả lời ghi 05 ngày nghỉ, bộ chấm lấy 60 ngày của khoảng thời gian sử dụng. |
+| h14 | Đúng → sai | Có 14 ngày trong phần giải thích. Bộ chấm chỉ đọc sau “Do đó”, nơi không lặp lại con số. |
+
+Cả hai bản đều mất điểm ở t31 vì 12 ngày chỉ xuất hiện trong ví dụ. Ba câu mất điểm mới không thuộc nhóm Guard nhận diện. Điểm số chỉ phản ánh đáp số mục tiêu. Ví dụ, câu h13 của V6e tìm đúng Điều nhưng bỏ sót điều kiện đồng ý bằng văn bản trong đáp án tham chiếu.
+
+**Điều kiện chạy.** V6e dùng Gemini cho 62 câu và chuyển sang Groq ở h06. Một số lượt chờ thử lại sau HTTP 429. Hai phiên bản chạy ở thời điểm khác nhau, nên chênh lệch thời gian và chất lượng không thể quy riêng cho Guard. Đây là một lượt chạy trên mỗi câu.
 
 ### Cách chấm đáp số từ V6e
 
@@ -29,8 +61,9 @@ Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn
 |---|---:|---:|---:|---:|
 | V5 | 8/12 | 7/9 | 15/21 | 15/21 |
 | V6d | 10/12 | 9/9 | 19/21 | 20/21 |
+| V6e | 10/12 | 7/9 | 17/21 | — |
 
-Nguồn chấm lại từ các tệp [test](eval/results/rag_test_metrics_v6e.json) và [holdout](eval/results/rag_holdout_metrics_v6e.json). V6d mất một điểm ở t31 vì “12 ngày” chỉ nằm trong ví dụ đặt trong ngoặc. Bảng lịch sử bên dưới giữ cách chấm cũ để đối chiếu với demo.
+Nguồn chấm lại từ các tệp [test](eval/results/rag_test_metrics_v6e.json) và [holdout](eval/results/rag_holdout_metrics_v6e.json). V6d mất một điểm ở t31 vì “12 ngày” chỉ nằm trong ví dụ đặt trong ngoặc. Bảng lịch sử bên dưới giữ cách chấm cũ. Demo V6e dùng cách chấm mới cho cả hai phiên bản.
 
 **Giới hạn.** Guard chưa xác minh được việc chọn công thức pháp lý hoặc dữ kiện đầu vào. Nhận diện ý định và trích đáp số dựa trên mẫu tiếng Việt, có thể bỏ sót cách diễn đạt khác, đặc biệt khi có nhiều kết quả cùng đơn vị. Với câu nhiều ý như t35, bộ chấm chỉ kiểm tra đáp số mục tiêu đã gắn nhãn.
 
@@ -111,50 +144,48 @@ flowchart LR
 - **Bộ nhớ hội thoại** giữ 3 lượt gần nhất. Nếu tóm tắt thất bại, ứng dụng giữ nguyên lịch sử, trả lời kèm cảnh báo và thử tóm tắt lại ở lượt sau. Câu hỏi tiếp theo được viết lại thành câu độc lập trước khi tìm.
 - **Trace:** mỗi bước (tool, LLM, guard) ghi ra JSONL kèm thời gian và token.
 
-## Ba trace mẫu của V6d
+## Ba trace mẫu của V6e
 
-Các bảng tóm tắt [nhật ký chạy V6d](eval/results/rag_test_V6d.jsonl) với `gemini-3.5-flash-lite`. Bấm vào tiêu đề từng câu để xem câu trả lời và mở **Agent đã làm gì** trên demo.
+Các bảng tóm tắt [nhật ký chạy V6e](eval/results/rag_test_V6e.jsonl) với `gemini-3.5-flash-lite`. Bấm vào tiêu đề từng câu để xem câu trả lời và mở **Agent đã làm gì** trên demo.
 
 ### [t36 · Tra mức lương tối thiểu và tính trần trợ cấp](https://quocngo-vietlabor-rag.static.hf.space/#t36)
 
 > Công ty tôi ở vùng I, lương đóng bảo hiểm thất nghiệp bình quân 6 tháng cuối của tôi là 50 triệu. Mỗi tháng tôi được trợ cấp thất nghiệp bao nhiêu?
 
-4 lượt gọi LLM · 4 lượt gọi công cụ · 17.039 token · 14,7 giây
+4 lượt gọi LLM · 4 lượt gọi công cụ · 16.650 token · 27,4 giây
 
 | Bước | Thành phần | Thao tác và kết quả |
 |---|---|---|
 | 0 | `search_law` | Tìm thấy Điều 39 Luật Việc làm (`179273:39`) về mức hưởng trợ cấp thất nghiệp. |
-| 1–2 | Gemini → `search_law` | Tìm “lương tối thiểu vùng I mới nhất” và nhận được Điều 3 Nghị định 293/2025/NĐ-CP (`183939:3`). |
+| 1–2 | Gemini → `search_law` | Tìm “mức lương tối thiểu tháng theo vùng 2025” và nhận được Điều 3 Nghị định 293/2025/NĐ-CP (`183939:3`). |
 | 3–4 | Gemini → `calculate` | Tính 60% mức lương bình quân bằng `50000000 * 0.6`, được 30.000.000 đồng. |
 | 5–6 | Gemini → `calculate` | Tính mức trần bằng `5 * 5310000`, được 26.550.000 đồng. |
-| 7 | Gemini | So sánh hai kết quả và trả lời **26.550.000 đồng/tháng** theo `179273:39:1` và `183939:3:1`. |
+| 7 | Gemini | So sánh hai kết quả và trả lời **26.550.000 đồng/tháng** theo `179273:39:1` và `183939:3`. |
 
-### [t27 · Tách câu hỏi về tái cơ cấu thành hai truy vấn](https://quocngo-vietlabor-rag.static.hf.space/#t27)
+### [t27 · Tra cứu thêm hai Điều trong một truy vấn](https://quocngo-vietlabor-rag.static.hf.space/#t27)
 
 > Công ty tái cơ cấu và định cho tôi nghỉ việc. Trước khi cho nghỉ công ty phải làm gì, và tôi được trợ cấp gì?
 
-2 lượt gọi LLM · 3 lượt gọi công cụ · 9.296 token · 6,3 giây
+2 lượt gọi LLM · 2 lượt gọi công cụ · 8.396 token · 21,0 giây
 
 | Bước | Thành phần | Thao tác và kết quả |
 |---|---|---|
 | 0 | `search_law` | Tìm được Điều 42, 46 và 48 của Bộ luật Lao động, còn thiếu Điều 44 và 47. |
-| 1 | Gemini | Đề xuất hai truy vấn trong cùng một lượt gọi. |
-| 2 | `search_law` | “trợ cấp mất việc làm Điều 47 Bộ luật Lao động 2019” → `139264:47`, điểm 8,8. |
-| 3 | `search_law` | “phương án sử dụng lao động Điều 44 Bộ luật Lao động 2019” → `139264:44`, điểm 9,2. |
-| 4 | Gemini | Trình bày nghĩa vụ của công ty (Điều 42, 44, 48) và điều kiện hưởng trợ cấp mất việc làm (Điều 47). |
+| 1–2 | Gemini → `search_law` | “phương án sử dụng lao động trợ cấp mất việc làm điều 44 điều 47 Bộ luật Lao động 2019” → `139264:44`, điểm 1,4. |
+| 3 | Gemini | Trình bày nghĩa vụ của công ty (Điều 42, 44, 48) và điều kiện hưởng trợ cấp mất việc làm (Điều 47). |
 
 ### [t39 · Tìm lại trước khi từ chối câu hỏi về thuế](https://quocngo-vietlabor-rag.static.hf.space/#t39)
 
 > Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu tiền?
 
-3 lượt gọi LLM · 2 lượt gọi công cụ · 8.694 token · 5,1 giây
+3 lượt gọi LLM · 2 lượt gọi công cụ · 9.267 token · 4,4 giây
 
 | Bước | Thành phần | Thao tác và kết quả |
 |---|---|---|
 | 0 | `search_law` | Kết quả đứng đầu là `139264:96`, điểm −8,70. |
 | 1 | Gemini | Chưa tìm thấy căn cứ để trả lời. |
 | 2 | `nudge_research` | Yêu cầu tìm lại bằng truy vấn khác trước khi từ chối. |
-| 3–4 | Gemini → `search_law` | Tìm “thuế thu nhập cá nhân biểu thuế lũy tiến từng phần thu nhập từ kinh doanh tiền lương tiền công”. Kết quả đứng đầu là Điều 104 về thưởng (`139264:104`), điểm −8,8. |
+| 3–4 | Gemini → `search_law` | Tìm “thuế thu nhập cá nhân biểu thuế lũy tiến từng phần thu nhập tính thuế”. Kết quả đứng đầu là Điều 102 về khấu trừ tiền lương (`139264:102`), điểm −11,0. |
 | 5 | Gemini | “Không tìm thấy căn cứ trong các văn bản được cung cấp.” |
 
 ## Xử lý tiếng Việt
@@ -178,7 +209,7 @@ Các bảng tóm tắt [nhật ký chạy V6d](eval/results/rag_test_V6d.jsonl) 
 - **Faithfulness bằng LLM-judge không được dùng làm kết quả chính.** Judge (Groq `gpt-oss-120b`) kết luận 5 câu "không có căn cứ" trên test, cả 5 đều là chấm sai. Đối chiếu tay 20 câu thì mọi câu đều có căn cứ, nên mẫu không có câu sai nào và kappa không xác định.
 - **Hạn chế của bộ câu:** câu hỏi và đáp án chuẩn do người phát triển soạn (có Claude hỗ trợ), mỗi đáp án đã đối chiếu nguyên văn Điều luật. Chưa có câu hỏi của người dùng thật.
 
-Đánh giá riêng bộ truy xuất trên Zalo bằng `python src/eval_retrieval.py --dataset zalo`. Xem hướng dẫn chấm lại V6d bên dưới.
+Đánh giá riêng bộ truy xuất trên Zalo bằng `python src/eval_retrieval.py --dataset zalo`. Xem hướng dẫn chấm lại V6d và V6e bên dưới.
 
 ## Phân tích lỗi
 
@@ -258,15 +289,17 @@ Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q
-.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d --cached-only
-.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d --cached-only
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d,V6e --cached-only
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d,V6e --cached-only
 ```
 
 `--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics_v6e.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
 
+Kiểm tra từng câu có Guard, lượt yêu cầu tính lại, đáp số bị chặn và thay đổi so với V6d bằng `python src/audit_guard.py`. Dựng lại demo bằng `python src/build_static.py`.
+
 ### Chạy đánh giá V6e với API
 
-Hai lệnh sau dùng quota cho các câu V6e chưa có kết quả. Các cấu hình V5 và V6d dùng lại dữ liệu đã lưu. Tệp ví dụ t15 độc lập với bộ chạy đầy đủ.
+Hai lệnh sau chỉ dùng quota cho câu còn thiếu. Muốn chạy mới, hãy sao lưu rồi đổi tên hai tệp `rag_test_V6e.jsonl` và `rag_holdout_V6e.jsonl` trước. Các cấu hình V5 và V6d dùng lại dữ liệu đã lưu. Tệp ví dụ t15 độc lập với bộ chạy đầy đủ.
 
 ```powershell
 .\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d,V6e
