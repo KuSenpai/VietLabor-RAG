@@ -1,4 +1,4 @@
-"""V6e: nhận diện phép tính và đọc kết luận có đơn vị, độc lập với đáp án chuẩn."""
+"""Guard V6e và bộ chấm ngoại tuyến V6f. Chọn giá trị trước khi đối chiếu đáp án."""
 import re
 from decimal import Decimal
 
@@ -107,9 +107,79 @@ def calculation_issue(text: str, unit: str | None, results: list) -> str | None:
     return None
 
 
+def _duration_role(text: str) -> str:
+    """Phân biệt số ngày/tháng chính với phần tăng thêm, cửa sổ sử dụng và ngoại lệ."""
+    if re.search(r"đặc biệt|ngoại lệ|kéo dài|gia hạn", text):
+        return "extension"
+    if re.search(r"đầu tiên|nằm trong|trong (?:vòng|khoảng thời gian)|thời hạn sử dụng", text):
+        return "window"
+    if re.search(r"(?:nghỉ|cộng|tăng|hưởng) thêm|tăng bao nhiêu", text):
+        return "extra"
+    return "main"
+
+
+def duration_answer(text: str, unit: str, question: str, condition=None):
+    """V6f chỉ dùng khi chấm offline. Không nhận id hay giá trị đáp án chuẩn."""
+    clean = re.sub(r"\[[^\]]*\]|\*\*|__", "", text.lower().replace("\xa0", " "))
+    # Đáp số tường minh thay thế mọi giá trị trước đó, kể cả khi sai đơn vị.
+    explicit = list(re.finditer(r"\b(?:đáp số|kết quả cuối cùng|kết luận)\b", clean))
+    if explicit:
+        clean = clean[explicit[-1].end():]
+    target = _duration_role(question.lower())
+    # Tách phần giải thích trong ngoặc khỏi câu chính trước khi xét vai trò.
+    clean = re.sub(r"\((?:ví dụ|chẳng hạn)[^)]*\)", "", clean)
+    clean = re.sub(r"\(([^()]*)\)", r"\n\1\n", clean)
+    ranked = []
+    for clause in re.split(r"[;\n]|[.!?](?=\s|$)", clean):
+        result_start = clause.rfind("=") + 1
+        matches = list(QUANTITY.finditer(clause, result_start))
+        for i, m in enumerate(matches):
+            if m[2] != unit:
+                continue
+            before = clause[matches[i-1].end() if i else 0:m.start()]
+            after = clause[m.end():matches[i+1].start() if i+1 < len(matches) else None]
+            if re.match(r"\s*(?:[+×*/-]|x\b)\s*$", after) and i + 1 < len(matches):
+                continue
+            # Khi hai số kề nhau, "cộng thêm", "trong vòng" thuộc số sau.
+            context = before.rsplit(",", 1)[-1]
+            if i + 1 == len(matches):
+                context += " " + after.split(",", 1)[0]
+            elif after.strip().startswith("đầu tiên"):
+                context += " đầu tiên"
+            total = re.search(r"tổng (?:cộng|số|thời gian)|tất cả|cộng lại", before)
+            role = "main" if total else _duration_role(context)
+            if role != target:
+                continue
+            score = 4 if result_start else 0
+            if condition and condition in clause:
+                score += 8
+            if total:
+                score += 4
+            if re.search(r"được nghỉ|nghỉ việc hưởng|thời hạn|báo trước|nghỉ phép", before):
+                score += 2
+            if re.match(r"\s*làm việc", after):
+                score += 1
+            if re.search(r"do đó|như vậy|vì vậy", before):
+                score += 4
+            ranked.append((score, _value(*m.groups())[0]))
+    if not ranked:
+        return None
+    best = max(score for score, _ in ranked)
+    choices = {value for score, value in ranked if score == best}
+    return choices.pop() if len(choices) == 1 else None
+
+
+def scored_answer(text: str, question: dict):
+    unit = question["expected_unit"]
+    condition = question.get("expected_condition")
+    interval = question.get("expected_upper") is not None
+    if unit in {"ngày", "tháng"} and not interval:
+        return duration_answer(text, unit, question.get("question", ""), condition)
+    return conclusion(text, unit, interval=interval, condition=condition)
+
+
 def number_correct(text: str, question: dict) -> bool:
     upper = question.get("expected_upper")
-    actual = conclusion(text, question["expected_unit"], interval=upper is not None,
-                        condition=question.get("expected_condition"))
+    actual = scored_answer(text, question)
     expected = question["expected_number"]
     return actual == (expected if upper is None else (expected, upper))

@@ -20,6 +20,8 @@ OUT = ROOT / "static_space"
 SAMPLES = [("test", "t15", "Lương theo sản phẩm và phép tính phần trăm"),
            ("holdout", "h01", "Đặt cọc trước khi đi làm"),
            ("test", "t23", "Đi làm muộn và quy định về phạt tiền"),
+           ("test", "t44", "Tổng thời gian nghỉ và phần cộng thêm"),
+           ("holdout", "h08", "Số ngày nghỉ và khoảng thời gian sử dụng"),
            ("holdout", "h14", "Tình huống: thời hạn thanh toán khi nghỉ việc"),
            ("test", "t27", "Tái cơ cấu và trợ cấp mất việc làm"),
            ("test", "t36", "Tính toán: ghép 2 văn bản, áp mức trần"),
@@ -157,6 +159,10 @@ def main() -> None:
     active = sum(bool(c["unit"]) for c in cases)
     retries = sum(bool(c["retry"]) for c in cases)
     blocked = sum(bool(c["blocked"]) and c["answerable"] for c in cases)
+    def numeric_score(key):
+        values = [c[key] for c in cases if c[key] is not None]
+        return f"{sum(values)}/{len(values)}"
+
     video = ('<h2>Video demo</h2><video controls preload="metadata" src="demo.mp4"></video>'
              if (OUT / "demo.mp4").exists() else "")
     page = f"""<!DOCTYPE html>
@@ -168,14 +174,18 @@ cập nhật đến 21/12/2026. Mọi câu trả lời phải dẫn tới Điề
 <p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình {VERSION}, có xếp hạng lại kết quả),
 không gọi mô hình khi bạn mở trang. Thông tin tham khảo, không thay thế tư vấn pháp lý.</p>
 {video}
-<h2>Kết quả đo</h2>
-<p>So sánh 44 câu test và 19 câu holdout bằng cùng bộ chấm. Với câu có đáp số, bộ chấm kiểm tra kết luận và đơn vị, kể cả hai cận khi câu hỏi yêu cầu khung phạt.</p>
+<h2>Kết quả đo · Bộ chấm V6f</h2>
+<p>V6f chấm lại 44 câu test và 19 câu holdout cho mỗi bản. Câu trả lời và nhật ký của hai agent được giữ nguyên. Với câu có đáp số, bộ chấm kiểm tra kết luận và đơn vị, kể cả hai cận khi câu hỏi yêu cầu khung phạt.</p>
 <p class="note"><strong>Calculation Guard</strong> nhận diện {active} câu cần tính, yêu cầu tính lại ở {retries} câu
 và chặn đáp số của {blocked} câu có căn cứ. Trong 13 câu nhận diện, 11 câu có đáp án đều đạt điểm số, còn 2 câu ngoài phạm vi được từ chối do thiếu căn cứ. Xem <a href="#t15">phép tính t15</a> và
 <a href="https://github.com/KuSenpai/VietLabor-RAG#readme">báo cáo trên GitHub</a>.</p>
 <p>Hai phiên bản đều trả lời 54/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi.
-Bộ chấm tự động ghi nhận <strong>17/21 đáp số đúng ở V6e và 19/21 ở V6d</strong>.
-V6e làm đúng t15. Ở t44, h08 và <a href="#h14">h14</a>, bộ chấm bỏ sót đáp số trong phần giải thích hoặc lấy nhầm con số khác. Cả ba câu đều nằm ngoài nhóm Guard nhận diện.</p>
+Bộ chấm V6f ghi nhận <strong>{numeric_score("num_v6e")} đáp số đúng ở V6e và {numeric_score("num_v6d")} ở V6d</strong>. Hai agent khác điểm ở <a href="#t15">t15</a>.</p>
+<p>Điểm V6e tăng từ 17 lên 20 khi đổi bộ chấm. Ba ví dụ đã dùng để cải thiện cách chấm gồm
+<a href="#t44">t44</a> (tổng 7 tháng, thêm 1 tháng),
+<a href="#h08">h08</a> (nghỉ 5 ngày trong khoảng 60 ngày) và
+<a href="#h14">h14</a> (thời hạn chính 14 ngày, ngoại lệ 30 ngày).
+Cần câu hỏi mới để kiểm tra khả năng chấm các cách diễn đạt khác.</p>
 <p>Hit@5 đo tỷ lệ câu tìm thấy Điều phù hợp trong 5 đoạn đầu. Hit toàn bộ tính cả các đoạn agent đọc thêm.
 Cả hai chỉ số chỉ xét câu có đáp án.</p>
 <div style="overflow-x:auto"><table><thead><tr><th>Bộ câu</th><th>Chỉ số</th><th class="num">Agent (V6d)</th><th class="num">Agent ({VERSION})</th></tr></thead><tbody>

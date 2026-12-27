@@ -3,7 +3,7 @@
   python src/eval_rag.py --dataset dev --configs V4,V5
   python src/eval_rag.py --dataset test --configs V4,V5      # chỉ chạy khi đã chốt cấu hình trên dev
 
-V6e bật Calculation Guard. Các phiên bản cũ giữ nguyên cách sinh câu trả lời.
+V6f là bộ chấm, dùng --configs V6d,V6e --cached-only để chấm lại. V6e bật Calculation Guard. Các phiên bản cũ giữ nguyên cách sinh câu trả lời.
 V4 = hybrid RRF (không rerank), V5 = V4 + rerank top-20. Cả hai: viết lại câu hỏi không dấu, top-5 chunk.
 V6 = agent (src/agent.py) trên retriever V5, từ chối bằng code khi điểm rerank thấp; V6b = không chặn theo điểm,
 bắt tìm lại 1 lần trước khi từ chối (thiết kế sau khi xem lỗi V6 trên test). V6b-nr = V6b không rerank
@@ -154,7 +154,7 @@ def main() -> None:
         for k, v in res[f"{new}_vs_{base}"].items():  # tăng/bằng/giảm của giá trị metric (từ chối nhầm tăng là xấu)
             print(f"  {new} - {base} {k:12} n={v['n']:2} diff={v['diff']:+.2f} CI [{v['ci'][0]:+.2f}, {v['ci'][1]:+.2f}] "
                   f"tăng/bằng/giảm {v['win/tie/loss']}")
-    out = ROOT / "eval" / "results" / f"rag_{args.dataset}_metrics_v6e.json"
+    out = ROOT / "eval" / "results" / f"rag_{args.dataset}_metrics_v6f.json"
     old = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     # Chỉ số không áp dụng cho một nhóm được lưu là null để tạo JSON hợp lệ.
     data = json.loads(json.dumps({**old, **res}), parse_constant=lambda _: None)

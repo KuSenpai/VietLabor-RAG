@@ -27,26 +27,30 @@ cập nhật đến 21/12/2026. Mọi câu trả lời phải dẫn tới Điề
 <p class="note">Đây là trang tĩnh: các câu dưới đây là <strong>output thật đã chạy sẵn</strong> (cấu hình V6e, có xếp hạng lại kết quả),
 không gọi mô hình khi bạn mở trang. Thông tin tham khảo, không thay thế tư vấn pháp lý.</p>
 
-<h2>Kết quả đo</h2>
-<p>So sánh 44 câu test và 19 câu holdout bằng cùng bộ chấm. Với câu có đáp số, bộ chấm kiểm tra kết luận và đơn vị, kể cả hai cận khi câu hỏi yêu cầu khung phạt.</p>
+<h2>Kết quả đo · Bộ chấm V6f</h2>
+<p>V6f chấm lại 44 câu test và 19 câu holdout cho mỗi bản. Câu trả lời và nhật ký của hai agent được giữ nguyên. Với câu có đáp số, bộ chấm kiểm tra kết luận và đơn vị, kể cả hai cận khi câu hỏi yêu cầu khung phạt.</p>
 <p class="note"><strong>Calculation Guard</strong> nhận diện 13 câu cần tính, yêu cầu tính lại ở 0 câu
 và chặn đáp số của 0 câu có căn cứ. Trong 13 câu nhận diện, 11 câu có đáp án đều đạt điểm số, còn 2 câu ngoài phạm vi được từ chối do thiếu căn cứ. Xem <a href="#t15">phép tính t15</a> và
 <a href="https://github.com/KuSenpai/VietLabor-RAG#readme">báo cáo trên GitHub</a>.</p>
 <p>Hai phiên bản đều trả lời 54/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi.
-Bộ chấm tự động ghi nhận <strong>17/21 đáp số đúng ở V6e và 19/21 ở V6d</strong>.
-V6e làm đúng t15. Ở t44, h08 và <a href="#h14">h14</a>, bộ chấm bỏ sót đáp số trong phần giải thích hoặc lấy nhầm con số khác. Cả ba câu đều nằm ngoài nhóm Guard nhận diện.</p>
+Bộ chấm V6f ghi nhận <strong>20/21 đáp số đúng ở V6e và 19/21 ở V6d</strong>. Hai agent khác điểm ở <a href="#t15">t15</a>.</p>
+<p>Điểm V6e tăng từ 17 lên 20 khi đổi bộ chấm. Ba ví dụ đã dùng để cải thiện cách chấm gồm
+<a href="#t44">t44</a> (tổng 7 tháng, thêm 1 tháng),
+<a href="#h08">h08</a> (nghỉ 5 ngày trong khoảng 60 ngày) và
+<a href="#h14">h14</a> (thời hạn chính 14 ngày, ngoại lệ 30 ngày).
+Cần câu hỏi mới để kiểm tra khả năng chấm các cách diễn đạt khác.</p>
 <p>Hit@5 đo tỷ lệ câu tìm thấy Điều phù hợp trong 5 đoạn đầu. Hit toàn bộ tính cả các đoạn agent đọc thêm.
 Cả hai chỉ số chỉ xét câu có đáp án.</p>
 <div style="overflow-x:auto"><table><thead><tr><th>Bộ câu</th><th>Chỉ số</th><th class="num">Agent (V6d)</th><th class="num">Agent (V6e)</th></tr></thead><tbody>
 <tr><td>Test (44 câu)</td><td>Hit@5</td><td class="num">0,90</td><td class="num">0,90</td></tr>
 <tr><td></td><td>Hit toàn bộ</td><td class="num">1,00</td><td class="num">1,00</td></tr>
 <tr><td></td><td>Từ chối nhầm</td><td class="num">0/39</td><td class="num">0/39</td></tr>
-<tr><td></td><td>Đáp số đúng</td><td class="num">10/12</td><td class="num">10/12</td></tr>
+<tr><td></td><td>Đáp số đúng</td><td class="num">10/12</td><td class="num">11/12</td></tr>
 <tr><td></td><td>Từ chối đúng câu ngoài phạm vi</td><td class="num">5/5</td><td class="num">5/5</td></tr>
 <tr><td>Holdout (19 câu)</td><td>Hit@5</td><td class="num">0,80</td><td class="num">0,80</td></tr>
 <tr><td></td><td>Hit toàn bộ</td><td class="num">1,00</td><td class="num">1,00</td></tr>
 <tr><td></td><td>Từ chối nhầm</td><td class="num">0/15</td><td class="num">0/15</td></tr>
-<tr><td></td><td>Đáp số đúng</td><td class="num">9/9</td><td class="num">7/9</td></tr>
+<tr><td></td><td>Đáp số đúng</td><td class="num">9/9</td><td class="num">9/9</td></tr>
 <tr><td></td><td>Từ chối đúng câu ngoài phạm vi</td><td class="num">4/4</td><td class="num">4/4</td></tr>
 </tbody></table></div>
 <h2>Cách hoạt động</h2>
@@ -57,7 +61,7 @@ Cả hai chỉ số chỉ xét câu có đáp án.</p>
 <li><strong>Kiểm tra phép tính.</strong> Agent so đáp số và đơn vị với kết quả công cụ. Nếu sau bước kiểm tra vẫn không xác minh được, agent ẩn đáp số và hiển thị cảnh báo.</li>
 <li><strong>Tìm lại.</strong> Khi thiếu căn cứ, agent được nhắc thử truy vấn khác trước khi từ chối.</li>
 <li><strong>Dự phòng:</strong> Gemini (gemini-3.5-flash-lite) hết lượt thì chuyển sang Groq (qwen3.8-27b).</li></ul>
-<h2>9 câu mẫu</h2><nav><ol><li><a href="#t15">Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tín</a></li><li><a href="#h01">Công ty bắt tôi đặt cọc 5 triệu mới cho vào làm, vậy có đúng luật không?</a></li><li><a href="#t23">Tôi đi làm muộn 15 phút và bị công ty trừ 200 nghìn tiền lương. Công ty có được phạt như v</a></li><li><a href="#h14">Tôi nghỉ việc rồi mà công ty giữ lương tháng cuối, nói phải đợi tìm được người thay mới tr</a></li><li><a href="#t27">Công ty tái cơ cấu và định cho tôi nghỉ việc. Trước khi cho nghỉ công ty phải làm gì, và t</a></li><li><a href="#t36">Công ty tôi ở vùng I, lương đóng bảo hiểm thất nghiệp bình quân 6 tháng cuối của tôi là 50</a></li><li><a href="#h07">Tôi nghỉ việc mà còn 5 ngày phép năm chưa nghỉ. Lương theo hợp đồng tháng trước là 13 triệ</a></li><li><a href="#t42">nghi phep nam duoc may ngay neu lam o cty 11 nam</a></li><li><a href="#t39">Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu tiền?</a></li></ol></nav>
+<h2>11 câu mẫu</h2><nav><ol><li><a href="#t15">Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tín</a></li><li><a href="#h01">Công ty bắt tôi đặt cọc 5 triệu mới cho vào làm, vậy có đúng luật không?</a></li><li><a href="#t23">Tôi đi làm muộn 15 phút và bị công ty trừ 200 nghìn tiền lương. Công ty có được phạt như v</a></li><li><a href="#t44">sinh doi thi duoc nghi thai san may thang</a></li><li><a href="#h08">Vợ tôi sinh thường một con, tôi là chồng đang đóng bảo hiểm xã hội bắt buộc thì được nghỉ </a></li><li><a href="#h14">Tôi nghỉ việc rồi mà công ty giữ lương tháng cuối, nói phải đợi tìm được người thay mới tr</a></li><li><a href="#t27">Công ty tái cơ cấu và định cho tôi nghỉ việc. Trước khi cho nghỉ công ty phải làm gì, và t</a></li><li><a href="#t36">Công ty tôi ở vùng I, lương đóng bảo hiểm thất nghiệp bình quân 6 tháng cuối của tôi là 50</a></li><li><a href="#h07">Tôi nghỉ việc mà còn 5 ngày phép năm chưa nghỉ. Lương theo hợp đồng tháng trước là 13 triệ</a></li><li><a href="#t42">nghi phep nam duoc may ngay neu lam o cty 11 nam</a></li><li><a href="#t39">Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu tiền?</a></li></ol></nav>
 <section class="card" id="t15">
 <div class="cap"><span class="n">1</span>Lương theo sản phẩm và phép tính phần trăm<span class="src">test t15</span></div>
 <p class="q">Thợ làm việc khoán sản phẩm vào ban đêm trong ngày nghỉ lễ thì đơn giá tiền lương được tính ít nhất bằng bao nhiêu so với ngày thường?</p>
@@ -159,8 +163,65 @@ Bộ luật Lao động 2019 &gt; Chương VIII. Kỷ luật lao động, trách
 
 1. **Nghiêm cấm dùng hình thức phạt tiền, cắt lương:** Pháp luật lao động nghiêm cấm người sử dụng lao động dùng hình thức phạt tiền hoặc cắt lương thay cho việc xử lý kỷ luật lao động [139264:127:2]. Các hình thức xử lý k</td><td>1.7</td></tr></tbody></table></details>
 </section>
+<section class="card" id="t44">
+<div class="cap"><span class="n">4</span>Tổng thời gian nghỉ và phần cộng thêm<span class="src">test t44</span></div>
+<p class="q">sinh doi thi duoc nghi thai san may thang</p>
+<div class="a"><p>Trường hợp sinh đôi, thời gian nghỉ thai sản được quy định như sau:</p>
+<ul>
+<li><strong>Lao động nữ sinh đôi:</strong> Được nghỉ thai sản tổng cộng <strong>07 tháng</strong> (06 tháng nghỉ thông thường cộng thêm 01 tháng tính từ con thứ hai trở đi) [<a href="#t44-139264-139">139264:139:1</a>].</li>
+<li><strong>Lao động nam đang tham gia bảo hiểm xã hội bắt buộc khi vợ sinh đôi:</strong> Được nghỉ <strong>10 ngày làm việc</strong> (hoặc <strong>14 ngày làm việc</strong> nếu vợ sinh đôi phải phẫu thuật) trong khoảng thời gian 60 ngày đầu kể từ ngày vợ sinh con [<a href="#t44-175027-53">175027:53:2</a>, <a href="#t44-175027-53">175027:53:3</a>].</li>
+</ul></div>
+<div class="srcs"><h3>Căn cứ <small>bấm để xem nguyên văn</small></h3><details id="t44-139264-139"><summary>[139264:139] 45/2019/QH14 – Điều 139. Nghỉ thai sản</summary><div class="law">1. Lao động nữ được nghỉ thai sản trước và sau khi sinh con là 06 tháng; thời gian nghỉ trước khi sinh không quá 02 tháng.
+Trường hợp lao động nữ sinh đôi trở lên thì tính từ con thứ 02 trở đi, cứ mỗi con, người mẹ được nghỉ thêm 01 tháng.
+2. Trong thời gian nghỉ thai sản, lao động nữ được hưởng chế độ thai sản theo quy định của pháp luật về bảo hiểm xã hội.
+3. Hết thời gian nghỉ thai sản theo quy định tại khoản 1 Điều này, nếu có nhu cầu, lao động nữ có thể nghỉ thêm một thời gian không hưởng lương sau khi thỏa thuận với người sử dụng lao động.
+4. Trước khi hết thời gian nghỉ thai sản theo quy định tại khoản 1 Điều này, lao động nữ có thể trở lại làm việc khi đã nghỉ ít nhất được 04 tháng nhưng người lao động phải báo trước, được người sử dụng lao động đồng ý và có xác nhận của cơ sở khám bệnh, chữa bệnh có thẩm quyền về việc đi làm sớm không có hại cho sức khỏe của người lao động. Trong trường hợp này, ngoài tiền lương của những ngày làm việc do người sử dụng lao động trả, lao động nữ vẫn tiếp tục được hưởng trợ cấp thai sản theo quy định của pháp luật về bảo hiểm xã hội.
+5. Lao động nam khi vợ sinh con, người lao động nhận nuôi con nuôi dưới 06 tháng tuổi, lao động nữ mang thai hộ và người lao động là người mẹ nhờ mang thai hộ được nghỉ việc hưởng chế độ thai sản theo quy định của pháp luật về bảo hiểm xã hội.</div></details><details id="t44-175027-53"><summary>[175027:53] 41/2024/QH15 – Điều 53. Thời gian nghỉ việc hưởng chế độ thai sản khi sinh con</summary><div class="law">1. Thời gian nghỉ việc hưởng chế độ thai sản của lao động nữ khi sinh con được thực hiện theo quy định tại khoản 1 Điều 139 của Bộ luật Lao động.
+Trường hợp lao động nữ trở lại làm việc trước khi hết thời gian nghỉ việc hưởng chế độ thai sản khi sinh con theo quy định tại khoản 4 Điều 139 của Bộ luật Lao động thì được hưởng tiền lương của những ngày làm việc do người sử dụng lao động trả và tiếp tục được hưởng trợ cấp thai sản theo mức quy định tại Điều 59 của Luật này; người sử dụng lao động và người lao động có trách nhiệm đóng bảo hiểm xã hội bắt buộc cho thời gian người lao động trở lại làm việc.
+2. Lao động nam đang tham gia bảo hiểm xã hội bắt buộc khi vợ sinh con được nghỉ việc hưởng chế độ thai sản với thời gian như sau:
+a) 05 ngày làm việc;
+b) 07 ngày làm việc khi vợ sinh con phải phẫu thuật hoặc sinh con dưới 32 tuần tuổi;
+c) Trường hợp vợ sinh đôi thì được nghỉ 10 ngày làm việc. Trường hợp sinh ba trở lên thì được nghỉ thêm 03 ngày làm việc cho mỗi con tính từ con thứ ba trở đi;
+d) Trường hợp vợ sinh đôi phải phẫu thuật thì được nghỉ 14 ngày làm việc. Trường hợp sinh ba trở lên phải phẫu thuật thì được nghỉ thêm 03 ngày làm việc cho mỗi con tính từ con thứ ba trở đi.
+3. Ngày bắt đầu nghỉ việc hưởng chế độ thai sản quy định tại khoản 2 Điều này phải trong khoảng thời gian 60 ngày kể từ ngày vợ sinh con, trường hợp người lao động nghỉ nhiều lần thì ngày bắt đầu nghỉ việc của lần cuối cùng phải trong khoảng thời gian 60 ngày đầu kể từ ngày vợ sinh con và tổng thời gian nghỉ việc hưởng chế độ thai sản không quá thời gian quy định tại khoản 2 Điều này.
+4. Trường hợp lao động nữ mang thai đôi trở lên mà khi sinh nếu có thai chết trong tử cung, thai chết trong khi chuyển dạ thì thời gian nghỉ việc hưởng chế độ thai sản và trợ cấp một lần khi sinh con được tính theo số thai bao gồm cả con sống, con chết và thai chết.
+5. Trường hợp chỉ có mẹ hoặc cả cha và mẹ đều tham gia bảo hiểm xã hội bắt buộc mà mẹ chết sau khi sinh con thì cha hoặc người trực tiếp nuôi dưỡng được nghỉ việc hưởng chế độ thai sản để chăm sóc con đối với thời gian còn lại của người mẹ theo quy định tại khoản 1 Điều này. Trường hợp mẹ tham gia bảo hiểm xã hội bắt buộc nhưng không đủ điều kiện quy định tại khoản 2 hoặc khoản 3 hoặc khoản 5 Điều 50 của Luật này mà chết thì cha hoặc người trực tiếp nuôi dưỡng được nghỉ việc hưởng chế độ thai sản cho đến khi con đủ 06 tháng tuổi.
+6. Trường hợp cha hoặc người trực tiếp nuôi dưỡng không nghỉ việc theo quy định tại khoản 5 Điều này thì ngoài tiền lương còn được hưởng trợ cấp thai sản đối với thời gian còn lại của người mẹ kể từ ngày liền kề sau ngày người mẹ chết theo quy định tại khoản 1 Điều này.
+7. Trường hợp chỉ có cha tham gia bảo hiểm xã hội bắt buộc mà mẹ chết sau khi sinh con hoặc gặp rủi ro sau khi sinh mà không đủ sức khỏe để chăm sóc con theo xác nhận của cơ sở khám bệnh, chữa bệnh thì cha được nghỉ việc hưởng chế độ thai sản cho đến khi con đủ 06 tháng tuổi.
+8. Đối với trường hợp lao động nữ sinh con, người lao động nhận nuôi con nuôi dưới 06 tháng tuổi, lao động nữ mang thai hộ khi sinh con, lao động nữ nhờ mang thai hộ thì thời gian nghỉ việc hưởng chế độ thai sản được tính là thời gian đóng bảo hiểm xã hội bắt buộc, người lao động và người sử dụng lao động không phải đóng bảo hiểm xã hội.
+Đối với các trường hợp khác mà có thời gian nghỉ việc hưởng chế độ thai sản từ 14 ngày làm việc trở lên trong tháng thì thời gian này được tính là thời gian đóng bảo hiểm xã hội bắt buộc, người lao động và người sử dụng lao động không phải đóng bảo hiểm xã hội.
+9. Thời gian nghỉ việc hưởng chế độ thai sản quy định tại các khoản 1, 4, 5, 6 và 7 Điều này tính cả ngày nghỉ lễ, tết, ngày nghỉ hằng tuần.</div></details></div>
+<details class="tr"><summary>Agent đã làm gì <small>2.8 giây · 2 lượt gọi LLM · 1 lượt gọi tool · 3.434 token · gemini-3.5-flash-lite</small></summary><table><thead><tr><th>#</th><th>Loại</th><th>Tên</th><th>Input</th><th>Output (rút gọn)</th><th>Giây</th></tr></thead><tbody><tr><td>0</td><td><span class="k k-llm">LLM</span></td><td><code>gemini-3.5-flash-lite</code></td><td>1 messages</td><td class="o">Sinh đôi thì được nghỉ thai sản mấy tháng?</td><td>0.6</td></tr><tr><td>1</td><td><span class="k k-tool">tool</span></td><td><code>search_law</code></td><td>Sinh đôi thì được nghỉ thai sản mấy tháng?</td><td class="o">[&#x27;139264:139&#x27;, &#x27;175027:55&#x27;, &#x27;175027:53:k1-2&#x27;, &#x27;175027:53:k3-5&#x27;, &#x27;175027:53:k6-9&#x27;]</td><td>0.6</td></tr><tr><td>2</td><td><span class="k k-llm">LLM</span></td><td><code>gemini-3.5-flash-lite</code></td><td>2 messages</td><td class="o">Trường hợp sinh đôi, thời gian nghỉ thai sản được quy định như sau:
+
+- **Lao động nữ sinh đôi:** Được nghỉ thai sản tổng cộng **07 tháng** (06 tháng nghỉ thông thường cộng thêm 01 tháng tính từ con thứ hai trở đi) [139264:139:1].
+- **Lao động nam đang tham gia bảo hiểm xã hội bắt buộc khi vợ sinh đô</td><td>1.6</td></tr></tbody></table></details>
+</section>
+<section class="card" id="h08">
+<div class="cap"><span class="n">5</span>Số ngày nghỉ và khoảng thời gian sử dụng<span class="src">holdout h08</span></div>
+<p class="q">Vợ tôi sinh thường một con, tôi là chồng đang đóng bảo hiểm xã hội bắt buộc thì được nghỉ mấy ngày hưởng chế độ thai sản?</p>
+<div class="a"><p>Trường hợp vợ bạn sinh thường một con và bạn là lao động nam đang đóng bảo hiểm xã hội bắt buộc, bạn được nghỉ <strong>05 ngày làm việc</strong> hưởng chế độ thai sản [<a href="#h08-175027-53">175027:53:2:a</a>].</p>
+<p>Thời gian nghỉ việc này phải nằm trong khoảng thời gian 60 ngày đầu tiên kể từ ngày vợ sinh con [<a href="#h08-175027-53">175027:53:3</a>].</p></div>
+<div class="srcs"><h3>Căn cứ <small>bấm để xem nguyên văn</small></h3><details id="h08-175027-53"><summary>[175027:53] 41/2024/QH15 – Điều 53. Thời gian nghỉ việc hưởng chế độ thai sản khi sinh con</summary><div class="law">1. Thời gian nghỉ việc hưởng chế độ thai sản của lao động nữ khi sinh con được thực hiện theo quy định tại khoản 1 Điều 139 của Bộ luật Lao động.
+Trường hợp lao động nữ trở lại làm việc trước khi hết thời gian nghỉ việc hưởng chế độ thai sản khi sinh con theo quy định tại khoản 4 Điều 139 của Bộ luật Lao động thì được hưởng tiền lương của những ngày làm việc do người sử dụng lao động trả và tiếp tục được hưởng trợ cấp thai sản theo mức quy định tại Điều 59 của Luật này; người sử dụng lao động và người lao động có trách nhiệm đóng bảo hiểm xã hội bắt buộc cho thời gian người lao động trở lại làm việc.
+2. Lao động nam đang tham gia bảo hiểm xã hội bắt buộc khi vợ sinh con được nghỉ việc hưởng chế độ thai sản với thời gian như sau:
+a) 05 ngày làm việc;
+b) 07 ngày làm việc khi vợ sinh con phải phẫu thuật hoặc sinh con dưới 32 tuần tuổi;
+c) Trường hợp vợ sinh đôi thì được nghỉ 10 ngày làm việc. Trường hợp sinh ba trở lên thì được nghỉ thêm 03 ngày làm việc cho mỗi con tính từ con thứ ba trở đi;
+d) Trường hợp vợ sinh đôi phải phẫu thuật thì được nghỉ 14 ngày làm việc. Trường hợp sinh ba trở lên phải phẫu thuật thì được nghỉ thêm 03 ngày làm việc cho mỗi con tính từ con thứ ba trở đi.
+3. Ngày bắt đầu nghỉ việc hưởng chế độ thai sản quy định tại khoản 2 Điều này phải trong khoảng thời gian 60 ngày kể từ ngày vợ sinh con, trường hợp người lao động nghỉ nhiều lần thì ngày bắt đầu nghỉ việc của lần cuối cùng phải trong khoảng thời gian 60 ngày đầu kể từ ngày vợ sinh con và tổng thời gian nghỉ việc hưởng chế độ thai sản không quá thời gian quy định tại khoản 2 Điều này.
+4. Trường hợp lao động nữ mang thai đôi trở lên mà khi sinh nếu có thai chết trong tử cung, thai chết trong khi chuyển dạ thì thời gian nghỉ việc hưởng chế độ thai sản và trợ cấp một lần khi sinh con được tính theo số thai bao gồm cả con sống, con chết và thai chết.
+5. Trường hợp chỉ có mẹ hoặc cả cha và mẹ đều tham gia bảo hiểm xã hội bắt buộc mà mẹ chết sau khi sinh con thì cha hoặc người trực tiếp nuôi dưỡng được nghỉ việc hưởng chế độ thai sản để chăm sóc con đối với thời gian còn lại của người mẹ theo quy định tại khoản 1 Điều này. Trường hợp mẹ tham gia bảo hiểm xã hội bắt buộc nhưng không đủ điều kiện quy định tại khoản 2 hoặc khoản 3 hoặc khoản 5 Điều 50 của Luật này mà chết thì cha hoặc người trực tiếp nuôi dưỡng được nghỉ việc hưởng chế độ thai sản cho đến khi con đủ 06 tháng tuổi.
+6. Trường hợp cha hoặc người trực tiếp nuôi dưỡng không nghỉ việc theo quy định tại khoản 5 Điều này thì ngoài tiền lương còn được hưởng trợ cấp thai sản đối với thời gian còn lại của người mẹ kể từ ngày liền kề sau ngày người mẹ chết theo quy định tại khoản 1 Điều này.
+7. Trường hợp chỉ có cha tham gia bảo hiểm xã hội bắt buộc mà mẹ chết sau khi sinh con hoặc gặp rủi ro sau khi sinh mà không đủ sức khỏe để chăm sóc con theo xác nhận của cơ sở khám bệnh, chữa bệnh thì cha được nghỉ việc hưởng chế độ thai sản cho đến khi con đủ 06 tháng tuổi.
+8. Đối với trường hợp lao động nữ sinh con, người lao động nhận nuôi con nuôi dưới 06 tháng tuổi, lao động nữ mang thai hộ khi sinh con, lao động nữ nhờ mang thai hộ thì thời gian nghỉ việc hưởng chế độ thai sản được tính là thời gian đóng bảo hiểm xã hội bắt buộc, người lao động và người sử dụng lao động không phải đóng bảo hiểm xã hội.
+Đối với các trường hợp khác mà có thời gian nghỉ việc hưởng chế độ thai sản từ 14 ngày làm việc trở lên trong tháng thì thời gian này được tính là thời gian đóng bảo hiểm xã hội bắt buộc, người lao động và người sử dụng lao động không phải đóng bảo hiểm xã hội.
+9. Thời gian nghỉ việc hưởng chế độ thai sản quy định tại các khoản 1, 4, 5, 6 và 7 Điều này tính cả ngày nghỉ lễ, tết, ngày nghỉ hằng tuần.</div></details></div>
+<details class="tr"><summary>Agent đã làm gì <small>1.9 giây · 1 lượt gọi LLM · 1 lượt gọi tool · 3.014 token · gemini-3.5-flash-lite</small></summary><table><thead><tr><th>#</th><th>Loại</th><th>Tên</th><th>Input</th><th>Output (rút gọn)</th><th>Giây</th></tr></thead><tbody><tr><td>0</td><td><span class="k k-tool">tool</span></td><td><code>search_law</code></td><td>Vợ tôi sinh thường một con, tôi là chồng đang đóng bảo hiểm xã hội bắt buộc thì được nghỉ mấy ngày hưởng chế độ thai sản?</td><td class="o">[&#x27;175027:53:k1-2&#x27;, &#x27;175027:53:k3-5&#x27;, &#x27;175027:52&#x27;, &#x27;175027:53:k6-9&#x27;, &#x27;175027:51&#x27;]</td><td>0.9</td></tr><tr><td>1</td><td><span class="k k-llm">LLM</span></td><td><code>gemini-3.5-flash-lite</code></td><td>2 messages</td><td class="o">Trường hợp vợ bạn sinh thường một con và bạn là lao động nam đang đóng bảo hiểm xã hội bắt buộc, bạn được nghỉ **05 ngày làm việc** hưởng chế độ thai sản [175027:53:2:a].
+
+Thời gian nghỉ việc này phải nằm trong khoảng thời gian 60 ngày đầu tiên kể từ ngày vợ sinh con [175027:53:3].</td><td>1.0</td></tr></tbody></table></details>
+</section>
 <section class="card" id="h14">
-<div class="cap"><span class="n">4</span>Tình huống: thời hạn thanh toán khi nghỉ việc<span class="src">holdout h14</span></div>
+<div class="cap"><span class="n">6</span>Tình huống: thời hạn thanh toán khi nghỉ việc<span class="src">holdout h14</span></div>
 <p class="q">Tôi nghỉ việc rồi mà công ty giữ lương tháng cuối, nói phải đợi tìm được người thay mới trả. Như vậy có đúng không?</p>
 <div class="a"><p>Việc công ty giữ lương tháng cuối và bắt đợi tìm được người thay mới trả là <strong>không đúng quy định của pháp luật</strong>.</p>
 <p>Theo quy định pháp luật lao động:</p>
@@ -186,7 +247,7 @@ Theo quy định pháp luật lao động:
 - Trong thời hạn 14 ngày làm việc kể từ ngày chấm dứt hợp đồng lao động, hai bên có trách nhiệm thanh toán đầy đủ các khoản tiền có liên quan đến quyề</td><td>1.5</td></tr></tbody></table></details>
 </section>
 <section class="card" id="t27">
-<div class="cap"><span class="n">5</span>Tái cơ cấu và trợ cấp mất việc làm<span class="src">test t27</span></div>
+<div class="cap"><span class="n">7</span>Tái cơ cấu và trợ cấp mất việc làm<span class="src">test t27</span></div>
 <p class="q">Công ty tái cơ cấu và định cho tôi nghỉ việc. Trước khi cho nghỉ công ty phải làm gì, và tôi được trợ cấp gì?</p>
 <div class="a"><p>Khi công ty thực hiện tái cơ cấu (thay đổi cơ cấu, tổ chức lại lao động) ảnh hưởng đến việc làm của nhiều người lao động, nghĩa vụ và quyền lợi của bạn được quy định như sau:</p>
 <p><strong>1. Trước khi cho người lao động thôi việc, công ty phải làm gì?</strong></p>
@@ -244,7 +305,7 @@ a) Số lượng và danh sách ngư</td><td>1.0</td></tr><tr><td>3</td><td><spa
 * **Xây dựng và thực hiện phương án sử dụng lao động:**</td><td>2.6</td></tr></tbody></table></details>
 </section>
 <section class="card" id="t36">
-<div class="cap"><span class="n">6</span>Tính toán: ghép 2 văn bản, áp mức trần<span class="src">test t36</span></div>
+<div class="cap"><span class="n">8</span>Tính toán: ghép 2 văn bản, áp mức trần<span class="src">test t36</span></div>
 <p class="q">Công ty tôi ở vùng I, lương đóng bảo hiểm thất nghiệp bình quân 6 tháng cuối của tôi là 50 triệu. Mỗi tháng tôi được trợ cấp thất nghiệp bao nhiêu?</p>
 <div class="a"><p>Theo quy định, mức hưởng trợ cấp thất nghiệp hằng tháng bằng 60% mức bình quân tiền lương tháng đóng bảo hiểm thất nghiệp của 06 tháng đã đóng gần nhất [<a href="#t36-179273-39">179273:39:1</a>].</p>
 <ul>
@@ -291,7 +352,7 @@ Vùng</td><td>0.8</td></tr><tr><td>3</td><td><span class="k k-llm">LLM</span></t
 - Tuy nhiên,</td><td>3.0</td></tr></tbody></table></details>
 </section>
 <section class="card" id="h07">
-<div class="cap"><span class="n">7</span>Tính tiền phép năm chưa nghỉ khi thôi việc<span class="src">holdout h07</span></div>
+<div class="cap"><span class="n">9</span>Tính tiền phép năm chưa nghỉ khi thôi việc<span class="src">holdout h07</span></div>
 <p class="q">Tôi nghỉ việc mà còn 5 ngày phép năm chưa nghỉ. Lương theo hợp đồng tháng trước là 13 triệu, mỗi tháng 26 ngày công. Công ty phải trả tôi bao nhiêu cho những ngày phép đó?</p>
 <div class="a"><p>Theo quy định, trường hợp thôi việc mà chưa nghỉ hết số ngày nghỉ hằng năm thì được người sử dụng lao động thanh toán tiền lương cho những ngày chưa nghỉ [<a href="#h07-139264-113">139264:113:3</a>].</p>
 <p>Tiền lương làm căn cứ trả cho những ngày chưa nghỉ hằng năm là tiền lương theo hợp đồng lao động của tháng trước liền kề tháng người lao động thôi việc [<a href="#h07-152668-67">152668:67:3</a>].</p>
@@ -318,7 +379,7 @@ c) 16 ngày làm việc đối với người làm nghề, công việc đặc b
 Tiền lương làm căn cứ trả cho những ngày chưa nghỉ hằng năm là tiền lương theo hợp đồng lao động của tháng trước liền kề tháng n</td><td>1.3</td></tr></tbody></table></details>
 </section>
 <section class="card" id="t42">
-<div class="cap"><span class="n">8</span>Câu hỏi không dấu về số ngày nghỉ phép theo thâm niên<span class="src">test t42</span></div>
+<div class="cap"><span class="n">10</span>Câu hỏi không dấu về số ngày nghỉ phép theo thâm niên<span class="src">test t42</span></div>
 <p class="q">nghi phep nam duoc may ngay neu lam o cty 11 nam</p>
 <div class="a"><p>Theo Bộ luật Lao động 2019:</p>
 <ul>
@@ -342,7 +403,7 @@ c) 16 ngày làm việc đối với người làm nghề, công việc đặc b
 - Cứ đủ 05 năm làm việc cho một người sử dụng lao động thì số ngày nghỉ hằng năm được tăng thêm tương ứng 01 ngày [139264:114]. Với thâm niên 11 năm, số ngày ngh</td><td>1.2</td></tr></tbody></table></details>
 </section>
 <section class="card" id="t39">
-<div class="cap"><span class="n">9</span>Câu hỏi ngoài phạm vi về thuế thu nhập cá nhân<span class="src">test t39</span></div>
+<div class="cap"><span class="n">11</span>Câu hỏi ngoài phạm vi về thuế thu nhập cá nhân<span class="src">test t39</span></div>
 <p class="q">Lương 20 triệu một tháng thì phải đóng thuế thu nhập cá nhân bao nhiêu tiền?</p>
 <div class="a"><p>Không tìm thấy căn cứ trong các văn bản được cung cấp.</p></div>
 

@@ -1,6 +1,6 @@
 # VietLabor-RAG — Trợ lý tra cứu luật lao động Việt Nam có trích dẫn
 
-**Demo V6e (9 câu mẫu và các bước tra cứu đã lưu):** https://huggingface.co/spaces/quocngo/VietLabor-RAG
+**Demo V6e · Bộ chấm V6f · 11 câu mẫu:** https://huggingface.co/spaces/quocngo/VietLabor-RAG
 Video demo: xem trên trang Space (đang cập nhật).
 
 Agentic RAG trả lời câu hỏi về Bộ luật Lao động, BHXH, bảo hiểm thất nghiệp và xử phạt. Mỗi ý trong câu trả lời phải dẫn tới Điều/khoản cụ thể, và trích dẫn được kiểm tra bằng code. Toàn bộ chạy với chi phí 0 đồng: model mã nguồn mở chạy local và API gói miễn phí.
@@ -13,7 +13,7 @@ Câu hỏi nên thử: *"Công ty bắt tôi đặt cọc 5 triệu mới cho v�
 
 Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn văn bản đã hết hiệu lực, bịa số Điều, và tự nhân sai con số (lương, trợ cấp). Người hỏi lại thường dùng từ đời thường ("bị đuổi việc", "đặt cọc") chứ không dùng thuật ngữ luật ("đơn phương chấm dứt hợp đồng", "biện pháp bảo đảm"). Dự án này đo từng loại lỗi đó và thêm đúng một cơ chế để sửa mỗi loại.
 
-## V6e · Kiểm tra phép tính và đáp số
+## V6f · Chấm đáp số theo ngữ cảnh
 
 Ứng dụng Gradio và `agent.answer()` mặc định dùng **V6e**. Demo tĩnh và ba trace bên dưới lấy từ lượt chạy đủ 63 câu của V6e.
 
@@ -21,11 +21,11 @@ Chatbot tổng quát hay trả lời luật Việt Nam sai theo ba kiểu: dẫn
 
 **Kiểm tra thực tế với t15.** Trong lần thử đầu, mô hình nhập `300 + 30 + 20`, khác phép tính nó mô tả. Sau khi bổ sung quy tắc kiểm tra tỷ lệ, [lượt chạy V6e đã lưu](eval/results/v6e_t15_example.json) cho kết quả công cụ ban đầu là `3,9` trong khi câu trả lời dùng phần trăm. Guard yêu cầu tính lại. Công cụ nhận `300 + 30 + 20 * 300 / 100` và trả `390`, khớp đáp án chuẩn **390%**. Đây là lần thử trong quá trình phát triển. Trong [lượt benchmark chính](https://quocngo-vietlabor-rag.static.hf.space/#t15), agent tính ra 390% ngay lần đầu. Câu này đã được dùng để phát triển Guard.
 
-### Benchmark V6e trên 63 câu
+### Chấm lại 63 câu cho mỗi phiên bản
 
-**Không ghi nhận từ chối nhầm.** Cả hai bản trả lời 54/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi. V6e đạt **17/21** theo bộ chấm đáp số tự động, so với **19/21** của V6d. Ba câu V6e mất điểm đều chứa đáp số chuẩn nhưng bộ chấm không nhận ra. Không điều chỉnh điểm sau khi xem kết quả.
+**V6f là phiên bản bộ chấm ngoại tuyến.** Giữ nguyên 126 câu trả lời, trace, nhãn chuẩn và Calculation Guard. Trong 63 câu mỗi bản có 21 câu gắn đáp số. Theo V6f, **V6e đạt 20/21** và **V6d đạt 19/21**. Chênh lệch giữa hai agent là một câu (t15). Cả hai từ chối nhầm 0/54 câu có căn cứ và từ chối đúng 9/9 câu ngoài phạm vi.
 
-Chạy mới [44 câu test](eval/results/rag_test_V6e.jsonl) và [19 câu holdout](eval/results/rag_holdout_V6e.jsonl) bằng mã nguồn tại [b417605](https://github.com/KuSenpai/VietLabor-RAG/commit/b417605c85047f9e9e2e7d6b2b39103696fa273f), có rerank. Chấm lại [test V6d](eval/results/rag_test_V6d.jsonl) và [holdout V6d](eval/results/rag_holdout_V6d.jsonl) đã lưu bằng đúng bộ chấm V6e. Không dùng lượt chạy riêng t15 để thay thế câu trong benchmark.
+Dùng lại kết quả [44 câu test](eval/results/rag_test_V6e.jsonl) và [19 câu holdout](eval/results/rag_holdout_V6e.jsonl) đã sinh bằng mã nguồn tại [b417605](https://github.com/KuSenpai/VietLabor-RAG/commit/b417605c85047f9e9e2e7d6b2b39103696fa273f), có rerank. Chấm lại [test V6d](eval/results/rag_test_V6d.jsonl) và [holdout V6d](eval/results/rag_holdout_V6d.jsonl) đã lưu bằng cùng bộ chấm V6f. Không dùng lượt chạy riêng t15 để thay thế câu trong benchmark.
 
 | Chỉ số | Test V6d | Test V6e | Holdout V6d | Holdout V6e |
 |---|---:|---:|---:|---:|
@@ -33,37 +33,37 @@ Chạy mới [44 câu test](eval/results/rag_test_V6e.jsonl) và [19 câu holdou
 | Hit toàn bộ | 39/39 | 39/39 | 15/15 | 15/15 |
 | Từ chối nhầm | 0/39 | 0/39 | 0/15 | 0/15 |
 | Từ chối đúng | 5/5 | 5/5 | 4/4 | 4/4 |
-| Đáp số đúng theo bộ chấm | 10/12 | 10/12 | 9/9 | 7/9 |
+| Đáp số đúng theo V6f | 10/12 | 11/12 | 9/9 | 9/9 |
 | Token/câu | 5.234 | 5.551 | 5.815 | 5.662 |
 | Lượt gọi LLM/câu | 1,68 | 1,73 | 1,89 | 1,84 |
 | Thời gian p50 / p95 (giây) | 6,0 / 14,3 | 2,7 / 21,7 | 5,8 / 22,0 | 3,6 / 22,0 |
 
 **Kiểm tra Calculation Guard.** [Script đối chiếu](src/audit_guard.py) áp dụng lại bộ nhận diện trên truy vấn đã viết lại và đọc các sự kiện trong trace. Guard nhận diện 13 câu. Trong đó, 11 câu có đáp án (t15, t32–t36, t42, h04–h07) đều có đáp số đúng theo bộ chấm. Hai câu còn lại (t39, h16) nằm ngoài phạm vi và được từ chối do thiếu căn cứ. Không có sự kiện `calculation_retry` hay `calculation_unverified`. Lượt chạy này chưa đo được tỷ lệ từ chối nhầm khi nhánh chặn thực sự kích hoạt.
 
-**Đối chiếu các câu đổi điểm**
+**Ba câu trả lời V6e được chấm lại từ sai thành đúng**
 
-| Câu | V6d → V6e | Kiểm tra câu trả lời V6e |
+| Mẫu trên demo | Bộ chấm V6e đã chọn | Bộ chấm V6f chọn |
 |---|---|---|
-| t15 | Sai → đúng | Công cụ trả 390 ngay lần đầu, câu trả lời ghi 390%. |
-| t44 | Đúng → sai | Câu trả lời ghi tổng 07 tháng, bộ chấm lấy 01 tháng tăng thêm trong ngoặc. |
-| h08 | Đúng → sai | Câu trả lời ghi 05 ngày nghỉ, bộ chấm lấy 60 ngày của khoảng thời gian sử dụng. |
-| h14 | Đúng → sai | Có 14 ngày trong phần giải thích. Bộ chấm chỉ đọc sau “Do đó”, nơi không lặp lại con số. |
+| [t44](https://quocngo-vietlabor-rag.static.hf.space/#t44) | 1 tháng cộng thêm | Tổng thời gian nghỉ 7 tháng |
+| [h08](https://quocngo-vietlabor-rag.static.hf.space/#h08) | 60 ngày để sử dụng quyền nghỉ | 5 ngày được nghỉ |
+| [h14](https://quocngo-vietlabor-rag.static.hf.space/#h14) | Không tìm thấy số sau “Do đó” | Thời hạn chính 14 ngày, tách khỏi ngoại lệ 30 ngày |
 
-Cả hai bản đều mất điểm ở t31 vì 12 ngày chỉ xuất hiện trong ví dụ. Ba câu mất điểm mới không thuộc nhóm Guard nhận diện. Điểm số chỉ phản ánh đáp số mục tiêu. Ví dụ, câu h13 của V6e tìm đúng Điều nhưng bỏ sót điều kiện đồng ý bằng văn bản trong đáp án tham chiếu.
+V6f xét vai trò của số ngày hoặc tháng theo câu hỏi, ưu tiên tổng và kết quả phép tính, đồng thời giữ dữ kiện ở các câu trước khi câu kết không lặp lại con số. Nếu các giá trị khác nhau có cùng mức ưu tiên cao nhất, bộ chấm không chọn đáp số. Việc chọn số diễn ra trước khi so với đáp án chuẩn. Các câu về tiền, khung phạt và tỷ lệ giữ nguyên cách chấm.
+
+**Giới hạn đánh giá.** Ba ví dụ trên đã được dùng để phát triển bộ chấm, gồm hai câu holdout. Điểm tăng từ 17 lên 20 phản ánh thay đổi cách đo trên cùng câu trả lời. Cần dữ liệu mới để đánh giá khả năng khái quát. Cả hai bản vẫn mất điểm ở t31 vì 12 ngày chỉ xuất hiện trong ví dụ. Điểm số chỉ phản ánh đáp số mục tiêu. Chẳng hạn, h13 của V6e tìm đúng Điều nhưng bỏ sót điều kiện đồng ý bằng văn bản trong đáp án tham chiếu.
 
 **Điều kiện chạy.** V6e dùng Gemini cho 62 câu và chuyển sang Groq ở h06. Một số lượt chờ thử lại sau HTTP 429. Hai phiên bản chạy ở thời điểm khác nhau, nên chênh lệch thời gian và chất lượng không thể quy riêng cho Guard. Đây là một lượt chạy trên mỗi câu.
 
-### Cách chấm đáp số từ V6e
+### So sánh hai bộ chấm
 
 28 câu có đáp số trong bốn bộ dữ liệu được gắn `expected_unit`. Với năm câu hỏi về khung phạt, `expected_upper` quy định thêm cận trên. Bộ chấm ưu tiên kết luận, chuẩn hóa số tiền, bỏ mã trích dẫn và xét vế kết quả của phép tính. Câu có nhiều trường hợp có thể chỉ rõ điều kiện cần chấm bằng `expected_condition`. Câu từ chối không được tính là đúng đáp số.
 
-| Câu trả lời đã lưu | Test theo cách mới | Holdout theo cách mới | Tổng theo cách mới | Tổng theo cách cũ |
-|---|---:|---:|---:|---:|
-| V5 | 8/12 | 7/9 | 15/21 | 15/21 |
-| V6d | 10/12 | 9/9 | 19/21 | 20/21 |
-| V6e | 10/12 | 7/9 | 17/21 | — |
+| Agent | Bộ chấm V6e | Bộ chấm V6f | Thay đổi |
+|---|---:|---:|---:|
+| V6d | 19/21 | 19/21 | 0 |
+| V6e | 17/21 | 20/21 | +3 |
 
-Nguồn chấm lại từ các tệp [test](eval/results/rag_test_metrics_v6e.json) và [holdout](eval/results/rag_holdout_metrics_v6e.json). V6d mất một điểm ở t31 vì “12 ngày” chỉ nằm trong ví dụ đặt trong ngoặc. Bảng lịch sử bên dưới giữ cách chấm cũ. Demo V6e dùng cách chấm mới cho cả hai phiên bản.
+Báo cáo V6f cho [test](eval/results/rag_test_metrics_v6f.json) và [holdout](eval/results/rag_holdout_metrics_v6f.json). Báo cáo V6e trước khi chấm lại vẫn có ở [test](eval/results/rag_test_metrics_v6e.json) và [holdout](eval/results/rag_holdout_metrics_v6e.json). Bảng lịch sử bên dưới kiểm tra sự xuất hiện của con số ở bất kỳ vị trí nào trong câu trả lời.
 
 **Giới hạn.** Guard chưa xác minh được việc chọn công thức pháp lý hoặc dữ kiện đầu vào. Nhận diện ý định và trích đáp số dựa trên mẫu tiếng Việt, có thể bỏ sót cách diễn đạt khác, đặc biệt khi có nhiều kết quả cùng đơn vị. Với câu nhiều ý như t35, bộ chấm chỉ kiểm tra đáp số mục tiêu đã gắn nhãn.
 
@@ -285,15 +285,15 @@ Mở http://127.0.0.1:7860. Chỉ chạy `.\.venv\Scripts\python.exe src\ingest.
 
 ### Kiểm thử và chấm lại ngoại tuyến
 
-Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key. Bộ test có 45 ca, bao gồm khởi tạo cache, lỗi tóm tắt, kiểm tra trích dẫn và phân biệt hai chỉ số Hit.
+Sau khi cài thư viện, các lệnh sau chạy được khi chưa có API key. Bộ test có 60 ca, bao gồm khởi tạo cache, lỗi tóm tắt, kiểm tra trích dẫn và phân biệt hai chỉ số Hit.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -q
-.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V5,V6d,V6e --cached-only
-.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V5,V6d,V6e --cached-only
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset test --configs V6d,V6e --cached-only
+.\.venv\Scripts\python.exe src\eval_rag.py --dataset holdout --configs V6d,V6e --cached-only
 ```
 
-`--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics_v6e.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
+`--cached-only` đọc các tệp JSONL đã lưu và cập nhật tệp tổng hợp `rag_*_metrics_v6f.json`. Nếu thiếu câu hoặc nội dung câu hỏi thay đổi, lệnh báo lỗi. Khi bỏ cờ này, chương trình có thể gọi API để chạy các câu còn thiếu.
 
 Kiểm tra từng câu có Guard, lượt yêu cầu tính lại, đáp số bị chặn và thay đổi so với V6d bằng `python src/audit_guard.py`. Dựng lại demo bằng `python src/build_static.py`.
 
